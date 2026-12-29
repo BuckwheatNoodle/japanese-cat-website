@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react"
-import { BadgeInfo, ChevronsRight, Heart, Lock, LockOpen, Plus, RefreshCw, Shield, Swords, X } from "lucide-react"
+import { BadgeInfo, ChevronRight, PawPrint, ChevronsRight, Heart, Lock, LockOpen, Plus, RefreshCw, Shield, Swords, X } from "lucide-react"
 import { Icon } from "./icon"
 import { bag, battle, bonds, boss, buy, catalog, clans, cost, enemyNames, families, formation, iconOf, nextShop, relics, roll, sale, settle, type Frame, type Tactic, type Tools, type Unit } from "./rules"
 import c from "./quest.module.css"

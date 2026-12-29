@@ -1,0 +1,98 @@
+import { test,expect } from "@playwright/test"
+import { createTactic, buy, battle, bag, roll, settle, nextShop, formation, card, bonds } from "../components/quests/rules"
+import { makeNight, stepNight, dash, upgrade, evolved } from "../components/quests/night"
+
+const start={seed:548,mode:"daily" as const,hero:0}
+test("連携は上下左右のみ。売り切れや所持金不足で二重購入しない",()=>{
+  const r=createTactic(start,false)
+  const before=bag(r).atk
+  expect(buy(r,0,0)).toBe(false)
+  expect(buy(r,0,3)).toBe(true)
+  expect(bag(r).atk-before).toBe(17)
+  expect(r.gold).toBe(9)
+  expect(buy(r,0,3)).toBe(false)
+  r.grid[4]=r.grid[3];r.grid[3]=null
+  expect(bag(r).atk-before).toBe(3)
+  r.gold=0
+  r.locks[1]=true
+  const held=r.stock[1]
+  expect(roll(r)).toBe(true)
+  expect(r.stock[1]).toBe(held)
+  expect(roll(r)).toBe(false)
+  expect(buy(r,1,6)).toBe(false)
+})
+
+test("同職3匹で進化、後列の弓と所属の効果",()=>{
+  const r=createTactic(start,true)
+  r.stock=[0,0,0,0]
+  expect(buy(r,0,1)).toBe(true)
+  expect(buy(r,1,1)).toBe(true)
+  expect(r.grid[1]?.lv).toBe(2)
+  const base=formation(r).us[1].attack
+  r.grid[0]=r.grid[4];r.grid[4]=null
+  expect(formation(r).us[0].attack).toBeLessThan(base)
+  r.grid[3]=card(5)
+  expect(bonds(r)).toEqual([1,2,0])
+})
+test("同じ種と選択は同じ店と戦闘を再現。無強化では突破不能",()=>{
+  for(const guild of [true,false]){
+    const r=createTactic(start,guild)
+    expect(r).toEqual(createTactic(start,guild))
+    const f=battle(r)
+    expect(f).toEqual(battle(structuredClone(r)))
+    let result
+    for(let i=0;i<15;i++){
+      const {won}=battle(r)
+      result=settle(r,won)
+      if(result)break
+      nextShop(r,r.picks[0]??0)
+    }
+    expect(result?.won).toBe(false)
+    expect(r.life).toBe(0)
+  }
+})
+test("全12戦、4戦ごとのお宝と最終クリア",()=>{
+  for(const guild of [true,false]){
+    const r=createTactic(start,guild)
+    r.grid=r.grid.map((_,i)=>({...card(guild?[0,7,4,1,3,11][i]:i%2?0:3),lv:3}))
+    r.open.fill(true)
+    for(let i=1;i<=12;i++){
+      const f=battle(r)
+      expect(f.won).toBe(true)
+      const result=settle(r,f.won)
+      if(i===12){expect(result?.won).toBe(true);break}
+      expect(r.picks).toHaveLength(i%4===0?3:0)
+      nextShop(r,r.picks[0]??0)
+    }
+    expect(r.charms).toHaveLength(2)
+  }
+})
+test("ダッシュの連打防止、強化中の時間停止、進化、放置時の敗北",()=>{
+  const n=makeNight(start)
+  expect(dash(n,1,0)).toBe(true)
+  expect(dash(n,1,0)).toBe(false)
+  n.choices=[0,1,2]
+  stepNight(n,.02,0,0,()=>{})
+  expect(n.time).toBe(0)
+  upgrade(n,0)
+  n.choices=[5,6,7]
+  upgrade(n,5)
+  expect(evolved(n,0)).toBe(true)
+  for(let i=0;i<4000&&!n.dead;i++){
+    if(n.choices.length)upgrade(n,n.choices[0])
+    stepNight(n,.02,0,0,()=>{})
+  }
+  expect(n.dead).toBe(true)
+})
+test("夜明けまで生き残り3体のボスを倒せる",()=>{
+  const n=makeNight(start)
+  for(let i=0;i<15000&&!n.dead&&!n.won;i++){
+    const x=Math.cos(n.time*.94),y=Math.sin(n.time*.94)
+    if(n.mobs.some(m=>Math.hypot(m.x-n.x,m.y-n.y)<1.5))dash(n,x,y)
+    if(n.choices.length)upgrade(n,[1,6,5,0,2,7,11,9,10].find(id=>n.choices.includes(id))??n.choices[0])
+    stepNight(n,1/50,x,y,()=>{})
+  }
+  expect(n.won).toBe(true)
+  expect(n.boss).toBe(3)
+  expect(n.kills).toBeGreaterThan(200)
+})
