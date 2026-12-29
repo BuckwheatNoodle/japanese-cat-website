@@ -38,7 +38,7 @@ const GAMES: GameDef[] = [
   {
     id: "soda",
     title: "三匹のソーダ屋さん",
-    description: "三匹が届けるなぞなぞを解いて、注文どおりの一杯を作ろう",
+    description: "なぞなぞを解いて、三匹の注文にぴったりの一杯を作ろう",
     detail: "日替わり3杯・全81通り",
     icon: ChefHat,
     tone: "mint",
@@ -47,7 +47,7 @@ const GAMES: GameDef[] = [
   {
     id: "quiz",
     title: "にゃんこクイズ",
-    description: "猫の生態を根拠と一緒に確かめる4択",
+    description: "猫のふしぎを学べる4択",
     detail: "5問・10問検定",
     icon: BrainCircuit,
     tone: "mint",
@@ -56,7 +56,7 @@ const GAMES: GameDef[] = [
   {
     id: "breed",
     title: "ねこ品種クイズ",
-    description: "写真の耳・顔・毛並みから品種を推理",
+    description: "耳や毛並みから品種を当てよう",
     detail: "観察力テスト",
     icon: Camera,
     tone: "butter",
@@ -65,7 +65,7 @@ const GAMES: GameDef[] = [
   {
     id: "memory",
     title: "にゃんこ神経衰弱",
-    description: "カードの位置を記憶して最短手を狙う",
+    description: "ペアを見つけて記録に挑戦",
     detail: "3段階・タイム記録",
     icon: Layers,
     tone: "lavender",

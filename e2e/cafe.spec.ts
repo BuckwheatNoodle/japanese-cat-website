@@ -58,3 +58,17 @@ test("ゲームの看板イラストが読み込める", async ({ page }) => {
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   }
 })
+
+test("なでた時の演出と動きを減らす設定", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const cat = page.getByRole("button", { name: "トラちゃんをなでる" })
+  await cat.click()
+  await expect.poll(() => cat.evaluate(el => el.getAnimations({ subtree: true }).some(anim =>
+    Number(anim.effect?.getComputedTiming().duration) > 100))).toBe(true)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await cat.click()
+  await expect(page.getByText("そこ、そこ！")).toBeVisible()
+  await expect.poll(() => cat.evaluate(el => el.getAnimations({ subtree: true }).every(anim =>
+    Number(anim.effect?.getComputedTiming().duration) < 1))).toBe(true)
+})

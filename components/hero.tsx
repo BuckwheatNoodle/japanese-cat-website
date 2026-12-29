@@ -4,7 +4,6 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 import { useProgression } from "./progression-provider"
 import { SodaGlass } from "./soda-glass"
-import { houseRecipe } from "@/lib/soda"
 import styles from "./cafe-home.module.css"
 import { ArrowRight, ChevronRight, Heart, PawPrint, Sparkles } from "lucide-react"
 import type { TabId } from "@/components/bottom-tabs"
@@ -90,7 +89,9 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, on
             <span aria-hidden="true">きょうは何して<br /><em>あそぶ？</em><PawPrint fill="currentColor" /></span>
           </h2>
           <button type="button" data-cue="fizz" className={styles.invite} onClick={onOpenSoda}>
-            <span className={styles.sample} aria-hidden="true"><SodaGlass recipe={featured ?? houseRecipe} width={124} /></span>
+            <span className={styles.sample} aria-hidden="true">
+              {featured ? <SodaGlass recipe={featured} width={124} /> : <Image src={assetPath("/cafe/game-soda.webp")} alt="" width={124} height={124} />}
+            </span>
             <span className={styles.inviteCopy}>
               <small><Sparkles size={14} aria-hidden="true" />{best ? "ベスト ★ " + best + " / 9" : "日替わりの注文"}</small>
               <strong>三匹のソーダ屋さん</strong>

@@ -201,3 +201,17 @@
   .missions { font-size: .7rem; }
   .missions svg { width: 16px; height: 16px; }
 }
+@media (max-width: 370px) {
+  .home { gap: 9px; padding-top: 7px; }
+  .welcome { gap: 6px; padding: 5px 7px 10px; }
+  .club { padding: 5px 8px; grid-template-columns: 45px minmax(0,1fr) auto; }
+  .club small { font-size: .66rem; }
+  .activities button { padding-block: 4px 6px; }
+}
+
+.sample img { width: 100%; height: auto; filter: drop-shadow(0 6px 3px #31735c27); }
+.activities img { animation: settle .44s cubic-bezier(.21,.85,.37,1.25) backwards; }
+.activities button:nth-child(2) img { animation-delay: .05s; }
+.activities button:nth-child(3) img { animation-delay: .10s; }
+.activities button:nth-child(4) img { animation-delay: .15s; }
+@keyframes settle { from { opacity: 0; translate: 0 8px; scale: .87; } }

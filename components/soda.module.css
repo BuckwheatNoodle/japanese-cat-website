@@ -186,3 +186,24 @@
   .queue li span { display: inline-block; margin-left: .75rem; }
   .queue li { padding: 10px 5px; }
 }
+@media (max-width: 519px) {
+  .shop { padding-bottom: 15px; }
+  .shop::before { height: 10px; margin-bottom: 8px; }
+  .shop h2 { margin-block: 5px 8px; }
+  .queue li { font-size: .78rem; line-height: 1.35; }
+  .guest { margin: 7px auto; gap: 7px; }
+  .guest p { padding: 5px 10px; font-size: .8rem; line-height: 1.4; }
+  .guest img { width: 46px; }
+  .counter { padding: 8px; gap: 4px; grid-template-columns: minmax(0, 35%) minmax(0, 1fr); }
+  .ticket { padding: 6px 8px; }
+  .ticket h3 { font-size: .86rem; padding-bottom: 3px; }
+  .ticket dl div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 4px; padding-top: 4px; }
+  .ticket dt { min-width: 4.4rem; font-size: .7rem; }
+  .ticket dd { font-size: .8rem; }
+  .hints { min-height: 28px; margin-block: 5px; font-size: .75rem; }
+  .shop .picker { gap: 4px; }
+  .shop .picker legend { margin-bottom: 2px; font-size: .74rem; }
+  .shop .picker button { font-size: .78rem; }
+  .feedback { margin-block: 8px; }
+  .primary { min-height: 48px; }
+}
