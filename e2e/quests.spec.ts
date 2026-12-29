@@ -187,8 +187,12 @@ test("ボス撃破で新しい装備を解放し、冒険を切り替えても�
   run.grid[6]={...card(0),lv:3}
   run.grid[8]={...card(3),lv:3}
   run.grid[3]={...card(4),lv:3}
-  await page.goto("/")
-  await page.evaluate(data=>localStorage.setItem("miyuki.quest.v1.shop",JSON.stringify(data)),{run,start,date:"2026-12-28"})
+  // Seed the first document before the app reads its route. A reload must use the actual save.
+  await page.addInitScript(data=>{
+    if(sessionStorage.getItem("shop-seeded"))return
+    localStorage.setItem("miyuki.quest.v1.shop",JSON.stringify(data))
+    sessionStorage.setItem("shop-seeded","1")
+  },{run,start,date:"2026-12-28"})
   await page.goto("/#shop")
   await page.getByRole("button",{name:/続きから/}).click()
   await page.getByRole("button",{name:"ボスに挑戦"}).click()
