@@ -40,7 +40,7 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
     }
   }
   const cat=new T.Group();scene.add(cat);cat.scale.setScalar(1.12)
-  const fur=["#3a3257","#ffa643","#fff6ef"][hero],cloth=["#9b4cfd","#20c7b1","#fb62a6"][hero]
+  const fur=["#3a3257","#ffa643","#fff6ef","#312549"][hero],cloth=["#9b4cfd","#20c7b1","#fb62a6","#ffb819"][hero]
   const head=new T.Group();cat.add(head);head.position.set(0,.97,0)
   solid(cat,cone,cloth,0,.52,-.11,.56,.82,.48)
   solid(cat,ball,fur,0,.53,.09,.39,.46,.33)

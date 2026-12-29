@@ -17,7 +17,7 @@ type Run=Night|Tactic
 type Resume={run:Run;start:Start;date:string}
 function recover(key:string,night:boolean):Resume|null{
   const data=read(key)
-  if(!data?.start||!data.run||!modes.includes(data.start.mode)||![0,1,2].includes(data.start.hero))return null
+  if(!data?.start||!data.run||!modes.includes(data.start.mode)||![0,1,2,3].includes(data.start.hero))return null
   const r=data.run
   if(night){
     if(r.dead||r.won||![r.mobs,r.shots,r.fx,r.choices,r.skills,r.clocks,r.drops,r.warnings].every(Array.isArray)||r.skills.length!==12)return null
@@ -27,7 +27,7 @@ function recover(key:string,night:boolean):Resume|null{
 const modes=["normal","hard","daily"] as const
 const labels=["ふつう","手ごわい","日替わり"]
 const sounds:Record<Sound,[number,number,number,OscillatorType]>={
-  select:[310,740,.073,"sine"],sell:[510,180,.16,"triangle"],coin:[1180,1880,.095,"sine"],
+  pop:[775,240,.077,"sine"],select:[310,740,.073,"sine"],sell:[510,180,.16,"triangle"],coin:[1180,1880,.095,"sine"],
   merge:[290,1650,.34,"triangle"],hit:[128,38,.126,"triangle"],dash:[800,100,.18,"sine"],
   lose:[405,92,.46,"triangle"],win:[480,2130,.68,"sine"],level:[650,1900,.28,"sine"],spell:[170,730,.2,"triangle"]
 }
@@ -45,6 +45,8 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   const [guide,setGuide]=useState(false),[confirm,setConfirm]=useState(false)
   const [warning,warn]=useState(false)
   const [records,setRecords]=useState<Record<string,number>>({})
+  const [unlocked,unlock]=useState(false)
+  const [newHero,notify]=useState(false)
   const date=getLocalDateKey()
   const recordKey=mode==="daily"?(session?.date??date):mode
   const audio=useRef<AudioContext|null>(null)
@@ -65,6 +67,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   },[state.settings])
   useEffect(()=>{
     setResume(recover(prefix,night))
+    unlock(!!read(prefix+".bonus"))
     const history=read(prefix+".history")
     if(history && typeof history==="object")setRecords(history)
     return ()=>{void audio.current?.close().catch(()=>{});audio.current=null}
@@ -84,7 +87,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
       wave.frequency.setValueAtTime(from,now)
       wave.frequency.exponentialRampToValueAtTime(to,now+length)
       gain.gain.setValueAtTime(.0001,now)
-      gain.gain.linearRampToValueAtTime((id==="coin"?.045:.11)*settings.current.sfxVolume,now+.007)
+      gain.gain.linearRampToValueAtTime((id==="coin"?.045:id==="pop"?.036:.11)*settings.current.sfxVolume,now+.007)
       gain.gain.exponentialRampToValueAtTime(.0001,now+length)
       wave.connect(gain).connect(a.destination)
       wave.start(now);wave.stop(now+length+.01)
@@ -95,6 +98,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
     const start=old?.start??{hero,mode,seed:mode==="daily"?Number(date.replaceAll("-","")):Math.floor(Math.random()*4294967296)}
     const data:Resume=old??{start,date,run:night?makeNight(start):createTactic(start,guild)}
     setHero(start.hero);setMode(start.mode);setConfirm(false)
+    notify(false)
     ended.current=false
     latest.current=data;setResume(null);setSession(data);setResult(null);write(prefix,data)
   }
@@ -102,6 +106,10 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
     if(session&&!ended.current){
       latest.current={...session,run:run as Run}
       write(prefix,latest.current)
+      const current=latest.current.run
+      if(!unlocked && ("stage" in current?current.stage>=5:current.boss>1||current.boss===1&&!current.mobs.some(m=>m.boss))){
+        unlock(true);notify(true);write(prefix+".bonus",true)
+      }
     }
   }
   function menu(){
@@ -140,6 +148,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
             <h1>{result.won?"大冒険クリア！":"冒険のきろく"}</h1>
             <strong>{result.score.toLocaleString()} 点</strong>
             <p>{result.summary}</p>
+            {newHero&&<b>「{cfg.heroes[3][1]}」を解放！</b>}
             <p>ベスト {records[recordKey]} 点 ・ {records.plays} 回挑戦</p>
             <button className={css.main} onClick={()=>launch()}><RotateCcw/>もう一度</button>
             <button className={css.minor} onClick={menu}>タイトルへ</button>
@@ -147,7 +156,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
             <div className={css.blurb}><h1>{cfg.title}</h1><p>{cfg.story}</p></div>
             {resume&&<button className={css.resume} onClick={()=>launch(resume)}><Play fill="currentColor" size={18}/>続きから
               <small>{labels[modes.indexOf(resume.start.mode)]} ・ {"stage" in resume.run?resume.run.stage+(guild?"戦目":"階"):"Lv."+resume.run.lv}</small><ChevronRight/></button>}
-            <div className={css.heroes}>{cfg.heroes.map(([n,name,attr],i)=><button key={name} aria-pressed={hero===i} onClick={()=>{setHero(i);sound("select")}}>
+            <div className={css.heroes} data-expanded={unlocked}>{cfg.heroes.slice(0,unlocked?4:3).map(([n,name,attr],i)=><button key={name} aria-pressed={hero===i} onClick={()=>{setHero(i);sound("select")}}>
               {hero===i&&<Check size={16}/>}<Icon n={n}/><b>{name}</b><small>{attr}</small>
             </button>)}</div>
             <div className={css.modes}>{modes.map((key,i)=><button aria-pressed={mode===key} key={key} onClick={()=>{setMode(key);sound("select")}}>
@@ -156,7 +165,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
               <button onClick={()=>setGuide(true)}><BookOpen size={15}/>{night?"進化図鑑":guild?"職業図鑑":"道具図鑑"}</button>
             </div>
             <button className={css.main} onClick={()=>resume?setConfirm(true):launch()}><Play fill="currentColor" size={19}/>{resume?"新しく始める":"冒険スタート"}</button>
-            {mode==="daily"&&<small>同じ日なら同じ乱数でスタート。選択で未来が分かれるよ。</small>}
+            {mode==="daily"?<small>同じ日なら同じ条件でスタート。選択で未来が分かれるよ。</small>:!unlocked?<small>最初のボスを倒すと「{cfg.heroes[3][1]}」解放！</small>:<small>クリア {records.wins??0} 回 ・ 挑戦 {records.plays??0} 回</small>}
           </>}
         </div>
       </div>:night?<Survival initial={session.run as Night} {...tools}/>:<Tactics initial={session.run as Tactic} {...tools}/>}

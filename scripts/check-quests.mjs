@@ -33,7 +33,31 @@ for(const game of ["shop","guild","survivor"]){
      await btn("結果へ").waitFor()
      if(device!=="mini")await shot("battle")
      await btn("結果へ").click()
-     if(device==="mobile")await shot("loot")
+     if(device==="mobile"){
+       await shot("loot")
+       // A fresh local fixture for the full board, final encounter and results views.
+       await p.evaluate(g=>{
+         const key="miyuki.quest.v1."+g
+         const data=JSON.parse(localStorage.getItem(key))
+         Object.assign(data.run,{phase:"prepare",stage:12,gold:25,streak:11,score:9600,risk:0,offer:0,
+           charms:[1,3,7],open:data.run.open.map(()=>true),
+           grid:data.run.grid.map((_,i)=>({id:g==="guild"?[0,7,4,1,3,11][i]:i%15,lv:i%3===0?3:2,copies:1}))})
+         localStorage.setItem(key,JSON.stringify(data))
+       },game)
+       await p.reload()
+       await p.getByRole("button",{name:/続きから/}).click()
+       await btn("ボスに挑戦").waitFor()
+       await shot("full")
+       await btn("ボスに挑戦").click()
+       await btn("結果へ").waitFor()
+       await shot("boss")
+       await btn("結果へ").click()
+       await shot("end")
+       if(await btn("タイトルへ").count()){
+         await btn("タイトルへ").click()
+         await shot("bonus")
+       }
+     }
    }else{
      await btn("一時停止").waitFor()
      await p.waitForTimeout(device==="mobile"?510:840)

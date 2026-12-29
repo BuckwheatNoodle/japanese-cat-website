@@ -162,3 +162,23 @@ test("夜ふかしの移動、ダッシュ、ポーズ、中断再開",async({pa
   await expect(button("つづける")).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test("ボス撃破で新しい装備を解放し、冒険を切り替えても残る",async({page})=>{
+  const run=createTactic(start,false)
+  run.stage=4
+  run.grid[6]={...card(0),lv:3}
+  run.grid[8]={...card(3),lv:3}
+  run.grid[3]={...card(4),lv:3}
+  await page.goto("/")
+  await page.evaluate(data=>localStorage.setItem("miyuki.quest.v1.shop",JSON.stringify(data)),{run,start,date:"2026-12-28"})
+  await page.goto("/#shop")
+  await page.getByRole("button",{name:/続きから/}).click()
+  await page.getByRole("button",{name:"ボスに挑戦"}).click()
+  await page.getByRole("button",{name:"結果へ"}).click()
+  await expect(page.getByText("ボスを倒した！")).toBeVisible()
+  await page.reload()
+  await page.getByRole("button",{name:/星の店 星と虹の宝石/}).click()
+  await page.getByRole("button",{name:"新しく始める",exact:true}).click()
+  await page.getByRole("dialog").getByRole("button",{name:"新しく始める"}).click()
+  await expect(page.locator("[data-slot='0']")).toHaveAttribute("aria-label",/流れ星/)
+})

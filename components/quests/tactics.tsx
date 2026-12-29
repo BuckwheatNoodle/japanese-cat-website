@@ -23,7 +23,7 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
   const detail=sel&&card?b?.details[sel.pos]:null
   const isFirst=r.stage===1 && !r.streak && r.grid.filter(Boolean).length===2
   const foes=guild?base.them.length+"体":"体力 "+lead.hp+"・攻撃 "+lead.attack
-  const tip=chosen!=null?book[chosen][1]:guild?"前列は盾役、後列は弓や魔法。3匹で進化！":"道具を選んでマスに置こう。隣り合わせで強化！"
+  const tip =chosen!=null?book[chosen][1]:guild?"前列は盾役、後列は弓や魔法。3匹で進化！":"道具を選んでマスに置こう。隣り合わせで強化！"
   function update(n:Tactic,message=""){
     save(n);set(n);select(null);say(message)
   }
@@ -151,7 +151,7 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
       <h2>{prize?"お宝を1つ選ぼう":"次の準備を選ぼう"}</h2>
       {r.offer>0&&<button className={c.entry} onClick={()=>{
         const next=structuredClone(r);nextShop(next,3);update(next);sound("spell")
-      }}><Icon n={13}/><div>寄り道 ・ 賞金首に挑む<small>次の敵の{r.offer===1?"体力＋40%":"攻撃＋34%"}。勝てばお宝と{r.stage*150}点！</small></div><ChevronRight/></button>}
+      }}><Icon n={13}/><div>寄り道 ・ 賞金首に挑む<small>敵の{r.offer===1?"体力＋40%":"攻撃＋34%"} ・ お宝と{r.stage*150}点</small></div><ChevronRight/></button>}
       {(prize?r.picks:[0,1,...(r.streak&&r.life<3?[2]:[])]).map(i=>{
         const [title,text,n]=prize?relics[i]:([["おこづかい","コインを3枚もらう",16],["お店のチケット","無料の入れ替えを2回追加",10],["ハートを回復","5コインでハート＋1",2]] as const)[i]
         return <button key={i} className={c.entry} disabled={!prize&&i===2&&r.gold<5} onClick={()=>{
@@ -198,14 +198,14 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
     <div className={c.right}>
       <div className={c.tip} role="status">
         <div><b>{note||(chosen!=null?book[chosen][0]:isFirst?"まずはお店で選ぼう":guild?"仲間をスカウト":"買い足して強化")}</b>
-        <small>{tip}{detail&&"　攻"+detail.atk+" 守"+detail.armor+" 回"+detail.heal}{guild&&chosen!=null?" ・ "+families[clans[chosen]]+" 攻"+book[chosen][3]+" HP"+book[chosen][4]:""}</small>
+        <small>{tip}{!guild&&sel?.stock&&chosen!=null&&" ・ 攻"+book[chosen][3]+" 守"+book[chosen][4]+" 回"+book[chosen][5]}{detail&&"　攻"+detail.atk+" 守"+detail.armor+" 回"+detail.heal}{guild&&chosen!=null?" ・ "+families[clans[chosen]]+" 攻"+book[chosen][3]+" HP"+book[chosen][4]:""}</small>
         {sel?.stock&&<small>光るマスをタップで購入 ・ 同じ種類で強化</small>}</div>
         {card&&sel&&<button onClick={()=>{const n=structuredClone(r);n.gold+=sale(r,card);n.grid[sel.pos]=null;sound("sell");update(n,"売却したよ")}}>売る<br/>{sale(r,card)} G</button>}
         {sel&&<button aria-label="選択解除" onClick={()=>{select(null);say("")}}><X size={17}/></button>}
       </div>
       <div className={c.shop}>
         <div className={c.minirow}><strong>{guild?"仲間の酒場":"本日の入荷"}</strong>
-          <button onClick={()=>{const n=structuredClone(r);if(roll(n)){sound("select");update(n)}else say("2コイン必要だよ")}}>
+          <button onClick={()=>{const n=structuredClone(r);if(roll(n)){sound("select");update(n)}else say(n.locks.every(Boolean)?"キープを外してから入れ替えよう":"2コイン必要だよ")}}>
             <RefreshCw size={13}/>入れ替え {r.free?"無料 "+r.free:"2G"}</button>
         </div>
         <div className={c.stock}>

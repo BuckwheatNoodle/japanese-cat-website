@@ -2,7 +2,7 @@ export type Game = "shop" | "guild" | "survivor"
 export type Mode = "normal" | "hard" | "daily"
 export type Start = { seed:number; hero:number; mode:Mode }
 export type Result = {score:number; won:boolean; summary:string}
-export type Sound = "select"|"sell"|"merge"|"coin"|"hit"|"dash"|"lose"|"win"|"spell"|"level"
+export type Sound = "select"|"sell"|"merge"|"coin"|"hit"|"dash"|"lose"|"win"|"spell"|"level"|"pop"
 export type Tools = { sound:(s:Sound)=>void; finish:(r:Result)=>void; save:(s:object)=>void; reduced:boolean }
 export function random(r:{seed:number}){
   r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0
@@ -14,9 +14,9 @@ export function pick<T>(r:{seed:number},bag:T[],count:number){
   return out
 }
 export const games={
-  shop:{title:"にゃんこ魔法雑貨店",sub:"星降る路地の小さなお店",story:"魔法の道具をカバンに詰めて、12階の夜の王を倒そう。",heroes:[[27,"トラちゃん","炎と剣の連携"],[21,"キキ","毒と氷の魔法"],[29,"フワ","盾と回復の守り"]]},
-  guild:{title:"ねこねこ冒険団",sub:"風の丘と空の王国",story:"12の職業から仲間を集めて、王国を巡る12戦を勝ち抜こう。",heroes:[[18,"騎士隊","騎士と弓使い"],[21,"魔法隊","魔導士と聖騎士"],[23,"奇襲隊","忍者と僧侶"]]},
-  survivor:{title:"にゃんこ夜ふかしサバイバー",sub:"月明かりのお菓子通り",story:"移動でかわして、攻撃はおまかせ。3分後に現れる夜の王を倒そう。",heroes:[[28,"キキ","星の弾・連射"],[27,"トラちゃん","炎の輪・近接"],[29,"フワ","氷の花・足止め"]]},
+  shop:{title:"にゃんこ魔法雑貨店",sub:"星降る路地の小さなお店",story:"魔法の道具をカバンに詰めて、12階の夜の王を倒そう。",heroes:[[27,"トラちゃん","炎と剣の連携"],[21,"キキ","毒と氷の魔法"],[29,"フワ","盾と回復の守り"],[12,"星の店","星と虹の宝石"]]},
+  guild:{title:"ねこねこ冒険団",sub:"風の丘と空の王国",story:"12の職業から仲間を集めて、王国を巡る12戦を勝ち抜こう。",heroes:[[18,"騎士隊","騎士と弓使い"],[21,"魔法隊","魔導士と聖騎士"],[23,"奇襲隊","忍者と僧侶"],[29,"王家隊","姫と吟遊詩人"]]},
+  survivor:{title:"にゃんこ夜ふかしサバイバー",sub:"月明かりのお菓子通り",story:"移動でかわして、攻撃はおまかせ。3分後に現れる夜の王を倒そう。",heroes:[[28,"キキ","星の弾・連射"],[27,"トラちゃん","炎の輪・近接"],[29,"フワ","氷の花・足止め"],[6,"雷のキキ","連鎖する稲妻"]]},
 } as const
 export type Card = {id:number; lv:number; copies:number}
 export const card=(id:number):Card=>({id,lv:1,copies:1})
@@ -71,6 +71,7 @@ export function around(p:number,w:number){
   return [p-w,p+w,...(p%w?[p-1]:[]),...(p%w<w-1?[p+1]:[])]
 }
 export function roll(r:Tactic,paid=true){
+  if(paid && r.locks.every(Boolean))return false
   if(paid && r.free<=0 && r.gold<2)return false
   if(paid){if(r.free)r.free--;else r.gold-=2}
   const pool=catalog(r).map((_,i)=>i)
@@ -85,12 +86,17 @@ export function createTactic(start:Start,guild:boolean):Tactic{
   const r:Tactic={...start,guild,stage:1,gold:guild?10:11,life:3,grid:Array(size).fill(null),
     open:Array.from({length:size},(_,p)=>guild||[1,2,3,6,7,8,11,12,13].includes(p)),
     stock:[],locks:Array(4).fill(false),free:1,score:0,charms:[],picks:[],risk:0,offer:0,phase:"prepare",streak:0,seen:[]}
-  const pair=(guild?[[0,1],[7,3],[5,2]]:[[0,3],[8,7],[1,2]])[r.hero]
+  const pair=(guild?[[0,1],[7,3],[5,2],[8,11]]:[[0,3],[8,7],[1,2],[12,14]])[r.hero]
   r.grid[guild?1:7]=card(pair[0])
   r.grid[guild?4:8]=card(pair[1])
+  if(!guild && r.hero===3){
+    r.open[0]=true
+    r.grid[0]=r.grid[7];r.grid[7]=null
+    r.grid[1]=r.grid[8];r.grid[8]=null
+  }
   r.seen=pair.slice()
   roll(r,false)
-  r.stock[0]=guild?pair[0]:[4,9,0][r.hero]
+  r.stock[0]=guild?pair[0]:[4,9,0,6][r.hero]
   return r
 }
 export function buy(r:Tactic,index:number,p:number){
@@ -160,7 +166,7 @@ export function formation(r:Tactic){
   const unit=(slot:number,id:number,icon:number,hp:number,attack:number,armor=0,lv=1)=>({slot,id,icon,hp:Math.round(hp),max:Math.round(hp),attack:Math.round(attack),armor,lv})
   if(!r.guild){
     const b=bag(r)
-    us.push(unit(1,0,[27,21,29][r.hero],102,b.atk,b.armor))
+    us.push(unit(1,0,[27,21,29,27][r.hero],102,b.atk,b.armor))
     them.push(unit(1,type,type+30,(52+30*s+9.4*s*s)*(elite?1.16:1)*vitality,(10+s*4.6)*(elite?1.09:1)*strength))
   }else{
     const [king,wood]=bonds(r)

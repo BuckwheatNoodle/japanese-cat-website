@@ -105,7 +105,7 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
   const r=run.current
   const boss=status.boss
   const time=status.time
-  const hint=time<5?"ドラッグで移動 ・ 攻撃は自動":status.danger?"赤い円から逃げて！":time<11?"虹の宝石でレベルアップ":time<17?"ダッシュで敵を突き抜けよう":status.streak>=8?status.streak+" 連続！ ×"+Math.min(5,1+Math.floor(status.streak/8)):""
+  const hint=status.danger?"赤い円から逃げて！":time<5?"ドラッグで移動 ・ 攻撃は自動":time<11?"虹の宝石でレベルアップ":time<17?"ダッシュで敵を突き抜けよう":status.streak>=8?status.streak+" 連続！ ×"+Math.min(5,1+Math.floor(status.streak/8)):""
   return <section className={c.night} data-testid="night" data-level={status.lv}>
     <canvas ref={canvas} aria-label="月夜の広場" onPointerDown={e=>{
       const v=controls.current
@@ -118,9 +118,15 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
     }} onPointerMove={e=>{
       const v=controls.current
       if(e.pointerId!==v.id)return
-      const dx=e.clientX-v.ox,dy=e.clientY-v.oy,len=Math.max(33,Math.hypot(dx,dy))
-      v.x=dx/len;v.y=dy/len
+      const dx=e.clientX-v.ox,dy=e.clientY-v.oy,length=Math.hypot(dx,dy)
+      const len=Math.max(32,length)
+      v.x=length<4?0:dx/len;v.y=length<4?0:dy/len
       const el=stick.current!
+      // Let the anchor follow a long drag, keeping reversals within a thumb's reach.
+      if(length>36){
+        v.ox=e.clientX-v.x*36;v.oy=e.clientY-v.y*36
+        el.style.left=v.ox+"px";el.style.top=v.oy+"px"
+      }
       el.style.setProperty("--x",v.x*30+"px");el.style.setProperty("--y",v.y*30+"px")
     }} onLostPointerCapture={e=>{if(e.pointerId===controls.current.id)reset()}}/>
     <div hidden className={c.stick} ref={stick}/>

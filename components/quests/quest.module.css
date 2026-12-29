@@ -263,3 +263,7 @@
   .team{padding:10px 0}
   .field{grid-template-rows:1fr 38px 1fr}
 }
+
+.heroes[data-expanded=true]{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.heroes[data-expanded=true] button{font-size:clamp(11px,3vw,15px)}
+.heroes[data-expanded=true] small{font-size:clamp(9px,2.25vw,11px);white-space:normal}

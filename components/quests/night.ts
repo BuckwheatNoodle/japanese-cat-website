@@ -213,6 +213,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
     }
   }
   r.shots=r.shots.filter(s=>s.life>0)
+  const before=r.kills
   r.mobs=r.mobs.filter(m=>{
     if(m.hp>0){
       if(distance(r,m)<m.size+.23)damage(m.boss?20:11)
@@ -229,6 +230,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
     r.drops.push({x:m.x,y:m.y,value:m.id===2?2:1})
     return false
   })
+  if(r.kills>before && (before<12||Math.floor(r.kills/4)>Math.floor(before/4)))play("pop")
   if(r.hp<=0&&!r.won){r.hp=0;r.dead=true;return}
   let got=false
   r.drops=r.drops.filter(p=>{
