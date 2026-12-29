@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlertTriangle, PawPrint } from "lucide-react"
 import { Header } from "@/components/header"
+import { CafeSounds } from "@/components/cafe-sounds"
 import { Hero } from "@/components/hero"
 import { BottomTabs, type TabId } from "@/components/bottom-tabs"
 import { GamesHub } from "@/components/games-hub"
@@ -21,11 +22,11 @@ const PictureDiary = dynamic(() => import("@/components/picture-diary").then((mo
 const SettingsCenter = dynamic(() => import("@/components/settings-center").then((module) => module.SettingsCenter), { loading: () => <FeatureLoading /> })
 const ParentEditor = dynamic(() => import("@/components/parent-editor").then((module) => module.ParentEditor), { loading: () => <FeatureLoading /> })
 
-type AuxiliaryView = "club" | "room" | "collections" | "settings" | "parent"
+type AuxiliaryView = "trip" | "soda" | "club" | "room" | "collections" | "settings" | "parent"
 type ViewId = TabId | AuxiliaryView
 
 const TAB_IDS: TabId[] = ["home", "games", "coloring", "fortune", "diary"]
-const VIEW_IDS: ViewId[] = [...TAB_IDS, "club", "room", "collections", "settings", "parent"]
+const VIEW_IDS: ViewId[] = [...TAB_IDS, "trip", "soda", "club", "room", "collections", "settings", "parent"]
 const ACTIVITY_TABS: ActivityTab[] = ["games", "coloring", "fortune", "diary"]
 function FeatureLoading() {
   return <div className="feature-loading" role="status" aria-live="polite"><PawPrint aria-hidden="true" />ねこたちが準備しています…</div>
@@ -47,6 +48,7 @@ function MiyukiCatApp() {
     claim,
   } = useProgression()
   const [activeView, setActiveView] = useState<ViewId>("home")
+  const [pets, setPets] = useState([0, 0, 0])
   const [lastActivity, setLastActivity] = useState<ActivityTab | null>(null)
   const [recommendation, setRecommendation] = useState<ActivityTab>(ACTIVITY_TABS[0])
   const reducedMotionRef = useRef(state.settings.reducedMotion)
@@ -68,13 +70,17 @@ function MiyukiCatApp() {
     setRecommendation(ACTIVITY_TABS[new Date().getDate() % ACTIVITY_TABS.length])
   }, [])
 
+  useEffect(() => {
+    const activity = activeView === "soda" || activeView === "trip" ? "games" : activeView
+    if (ACTIVITY_TABS.includes(activity as ActivityTab)) setLastActivity(activity as ActivityTab)
+  }, [activeView])
+
   const changeView = useCallback((view: ViewId, historyMode: "push" | "replace" = "push") => {
     setActiveView(view)
-    if (ACTIVITY_TABS.includes(view as ActivityTab)) setLastActivity(view as ActivityTab)
     const nextHash = `#${view}`
     if (historyMode === "replace") window.history.replaceState(null, "", nextHash)
     else if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash)
-    window.scrollTo({ top: 0, behavior: reducedMotionRef.current ? "auto" : "smooth" })
+    window.scrollTo({ top: 0, behavior: reducedMotionRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
     window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
   }, [])
 
@@ -82,14 +88,12 @@ function MiyukiCatApp() {
     const initialView = window.location.hash.slice(1)
     const initial = isViewId(initialView) ? initialView : "home"
     setActiveView(initial)
-    if (ACTIVITY_TABS.includes(initial as ActivityTab)) setLastActivity(initial as ActivityTab)
     window.history.replaceState(null, "", `#${initial}`)
 
     const syncView = () => {
       const next = window.location.hash.slice(1)
       if (isViewId(next)) {
         setActiveView(next)
-        if (ACTIVITY_TABS.includes(next as ActivityTab)) setLastActivity(next as ActivityTab)
         window.scrollTo({ top: 0, behavior: "auto" })
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
       }
@@ -137,7 +141,7 @@ function MiyukiCatApp() {
     return mission ? claim(mission.id) : { ok: false, reason: "not-found" }
   }
 
-  const mainTab = TAB_IDS.includes(activeView as TabId) ? activeView as TabId : null
+  const mainTab = activeView === "soda" || activeView === "trip" ? "games" : TAB_IDS.includes(activeView as TabId) ? activeView as TabId : null
 
   if (!ready) {
     return (
@@ -152,23 +156,37 @@ function MiyukiCatApp() {
   return (
     <div className="site-frame">
       <a className="skip-link" href="#main-content">本文へ移動</a>
+      <CafeSounds />
       <Header coins={state.wallet.nyanCoins} onOpenClub={() => changeView("club")} onOpenSettings={() => changeView("settings")} />
 
-      <main id="main-content" className="main-stage" tabIndex={-1}>
+      <main id="main-content" className="main-stage" data-screen={activeView} tabIndex={-1}>
         {activeView === "home" && (
           <div data-testid="home-content" className="screen-enter">
             <Hero
+              pets={pets}
+              onPet={(index) => setPets((current) => current.map((n, i) => n + Number(i === index)))}
               onNavigate={changeView}
               onOpenClub={() => changeView("club")}
+              onOpenSoda={() => changeView("soda")}
+              onOpenTrip={() => changeView("trip")}
               visitedTabs={visitedTabs}
               lastActivity={lastActivity}
               recommendation={recommendation}
-              coins={state.wallet.nyanCoins}
             />
           </div>
         )}
 
-        {activeView === "games" && <div data-testid="games-content" className="screen-enter"><GamesHub /></div>}
+        {(activeView === "games" || activeView === "soda" || activeView === "trip") && (
+          <div data-testid="games-content" className="screen-enter">
+            <GamesHub
+              route={activeView}
+              onOpenSoda={() => changeView("soda")}
+              onOpenTrip={() => changeView("trip")}
+              onBack={() => changeView("games")}
+              onOpenRoom={() => changeView("room")}
+            />
+          </div>
+        )}
         {activeView === "coloring" && <div data-testid="coloring-content" className="screen-enter"><ColoringBook /></div>}
         {activeView === "fortune" && <div data-testid="fortune-content" className="screen-enter"><CatFortune /></div>}
         {activeView === "diary" && <div data-testid="diary-content" className="screen-enter"><PictureDiary /></div>}

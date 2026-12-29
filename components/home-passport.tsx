@@ -20,7 +20,7 @@ const ACTIVITIES: Array<{
   shortLabel: string
   description: string
 }> = [
-  { id: "games", label: "ゲーム攻略室", shortLabel: "ゲーム", description: "6競技から選んでベスト記録を更新できます。" },
+  { id: "games", label: "ゲーム攻略室", shortLabel: "ゲーム", description: "絵はがきパズルやソーダ屋さんなど、8つの遊びに挑戦！" },
   { id: "coloring", label: "カラー設計室", shortLabel: "ぬりえ", description: "配色と細部を自分で設計。作品は端末に自動保存されます。" },
   { id: "fortune", label: "今日のねこ占い", shortLabel: "占い", description: "名前ごとの結果と、今日のアドバイスを確認できます。" },
   { id: "diary", label: "美雪の事件記録", shortLabel: "日記", description: "美雪と三匹の猫の日々を短い記録で読めます。" },
@@ -39,7 +39,7 @@ export function HomePassport({ visitedTabs, lastActivity, recommendation, onNavi
         <div>
           <p className="passport-kicker"><Sparkles aria-hidden="true" /> MY CAT CAFE ACTIVITY LOG</p>
           <h3 id="passport-title">ねこカフェ活動ログ</h3>
-          <p>各エリアを開くと調査記録が残ります。次に挑む場所もここで確認できます。</p>
+          <p>ゲームを終える、ぬりえを仕上げる、占いを引く、日記を読む。ひとつできたらスタンプがつくよ。</p>
         </div>
         <div className="passport-count" aria-label={`${ACTIVITIES.length}エリア中${visitedTabs.length}エリアを調査済み`}>
           <strong>{visitedTabs.length}</strong><span>/ {ACTIVITIES.length}</span>
@@ -87,7 +87,7 @@ export function HomePassport({ visitedTabs, lastActivity, recommendation, onNavi
               type="button"
               className={`passport-stamp ${isUnlocked ? "is-unlocked" : "is-locked"}`}
               onClick={() => onNavigate(activity.id)}
-              aria-label={`${activity.label}。${isUnlocked ? "調査済み" : "未調査。開いて記録する"}`}
+              aria-label={`${activity.label}。${isUnlocked ? "調査済み" : "未調査。遊びに行く"}`}
             >
               <span className="passport-stamp-art">
                 <Image src={skin.assets.passportStamps[activity.id]} alt="" fill sizes="130px" />

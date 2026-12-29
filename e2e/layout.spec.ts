@@ -103,7 +103,7 @@ test.describe("ゲームタブ", () => {
     await page.goto("/")
     await openPrimaryTab(page, "games")
     const cards = page.getByTestId("games-content").getByTestId("game-card")
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(8)
     await expect(cards.first()).toBeVisible()
   })
 
@@ -124,7 +124,10 @@ test.describe("ゲームタブ", () => {
 })
 
 test.describe("なおくん表示範囲と三匹の正史", () => {
+  test.use({ timezoneId: "Asia/Tokyo" })
   test("日記と変身セレクト以外にはなおくんを表示しない", async ({ page }) => {
+    // この日の「動かない船長」を使って、表示範囲を検証する。
+    await page.clock.setFixedTime(new Date("2026-08-12T12:00:00+09:00"))
     const browserErrors: string[] = []
     page.on("console", (message) => {
       if (message.type() === "error") browserErrors.push(message.text())
@@ -151,8 +154,9 @@ test.describe("なおくん表示範囲と三匹の正史", () => {
     await expect(diary).toContainText("いつもの3匹")
     await expect(diary).toContainText("トラちゃん・キキ・フワ")
     await expect(diary).not.toContainText("美雪の兄・変身役")
+    await expect(diary.locator("#diary-entry-title")).toContainText("動かない船長")
     const visibleDiaryBody = await diary.locator(".diary-entry-body").first().innerText()
-    expect(visibleDiaryBody.split("。").filter(Boolean)).toHaveLength(4)
+    expect(visibleDiaryBody.split("。").filter(Boolean)).toHaveLength(3)
     expect(visibleDiaryBody).toContain("なおくん")
     expect(visibleDiaryBody).toContain("うんち")
 
@@ -180,6 +184,7 @@ test.describe("なおくん表示範囲と三匹の正史", () => {
 })
 
 test.describe("追加コンテンツ", () => {
+  test.use({ timezoneId: "Asia/Tokyo" })
   test("日記を検索・絞り込み・ランダム表示できる", async ({ page }) => {
     await page.goto("/")
     await openPrimaryTab(page, "diary")
@@ -190,6 +195,7 @@ test.describe("追加コンテンツ", () => {
   })
 
   test("日記は当日までを公開し、未来日を表示しない", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-08-12T12:00:00+09:00"))
     await page.goto("/")
     await openPrimaryTab(page, "diary")
     const dateResults = page.locator(".diary-search-results button time")

@@ -3,10 +3,11 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChevronRight, Layers, Lightbulb, PawPrint, Sparkles, Trophy, WandSparkles } from "lucide-react"
-import { useSkin } from "@/components/skin-provider"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, Puzzle, PawPrint, WandSparkles } from "lucide-react"
 import { assetPath } from "@/lib/utils"
 
+const PostcardGame = dynamic(() => import("./postcard-game").then((m) => m.PostcardGame), { loading: () => <p role="status">旅の支度をしています…</p> })
+const SodaGame = dynamic(() => import("./soda-game").then((m) => m.SodaGame), { loading: () => <p role="status">カフェの開店準備中…</p> })
 const CatGame = dynamic(() => import("@/components/cat-game").then((m) => m.CatGame))
 const CatQuiz = dynamic(() => import("@/components/cat-quiz").then((m) => m.CatQuiz))
 const CatBreedQuiz = dynamic(() => import("@/components/cat-breed-quiz").then((m) => m.CatBreedQuiz))
@@ -21,8 +22,7 @@ type GameDef = {
   detail: string
   icon: React.ElementType
   tone: "coral" | "mint" | "butter" | "lavender" | "blush"
-  component: React.ComponentType
-  artKey: string
+  component: React.ComponentType | null
   artSrc?: string
 }
 
@@ -35,37 +35,52 @@ const GAMES: GameDef[] = [
     icon: PawPrint,
     tone: "coral",
     component: CatGame,
-    artKey: "rescue",
+  },
+  {
+    id: "soda",
+    title: "三匹のソーダ屋さん",
+    description: "なぞなぞを解いて、三匹の注文にぴったりの一杯を作ろう",
+    detail: "日替わり3杯・全81通り",
+    icon: ChefHat,
+    tone: "mint",
+    component: null,
+  },
+  {
+    id: "trip",
+    title: "旅する絵はがき",
+    description: "絵をつなげて、旅先の三匹から手紙をもらおう",
+    detail: "パズル全6枚・3段階",
+    icon: Puzzle,
+    tone: "blush",
+    component: PostcardGame,
+    artSrc: "/cafe/trip-0.webp",
   },
   {
     id: "quiz",
     title: "にゃんこクイズ",
-    description: "猫の生態を根拠と一緒に確かめる4択",
+    description: "猫のふしぎを学べる4択",
     detail: "5問・10問検定",
     icon: BrainCircuit,
     tone: "mint",
     component: CatQuiz,
-    artKey: "quiz",
   },
   {
     id: "breed",
     title: "ねこ品種クイズ",
-    description: "写真の耳・顔・毛並みから品種を推理",
+    description: "耳や毛並みから品種を当てよう",
     detail: "観察力テスト",
     icon: Camera,
     tone: "butter",
     component: CatBreedQuiz,
-    artKey: "breed",
   },
   {
     id: "memory",
     title: "にゃんこ神経衰弱",
-    description: "カードの位置を記憶して最短手を狙う",
+    description: "ペアを見つけて記録に挑戦",
     detail: "3段階・タイム記録",
     icon: Layers,
     tone: "lavender",
     component: CatMemoryGame,
-    artKey: "memory",
   },
   {
     id: "simon",
@@ -75,7 +90,6 @@ const GAMES: GameDef[] = [
     icon: Lightbulb,
     tone: "blush",
     component: CatSimonGame,
-    artKey: "simon",
   },
   {
     id: "naokun-transform",
@@ -85,14 +99,21 @@ const GAMES: GameDef[] = [
     icon: WandSparkles,
     tone: "mint",
     component: NaokunTransformGame,
-    artKey: "rescue",
     artSrc: "/content/collections/naokun/poop-cloud.webp",
   },
 ]
 
-export function GamesHub() {
-  const { skin } = useSkin()
-  const [selectedGame, setSelectedGame] = useState<string | null>(null)
+type GamesHubProps = {
+  route: "games" | "soda" | "trip"
+  onOpenTrip: () => void
+  onOpenSoda: () => void
+  onBack: () => void
+  onOpenRoom: () => void
+}
+
+export function GamesHub({ route, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
+  const [localGame, setSelectedGame] = useState<string | null>(null)
+  const selectedGame = route === "games" ? localGame : route
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
   const gameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const returnToGameRef = useRef<string | null>(null)
@@ -111,6 +132,9 @@ export function GamesHub() {
 
   const selectGame = (gameId: string | null) => {
     if (gameId) returnToGameRef.current = gameId
+    if (gameId === "soda") return onOpenSoda()
+    if (gameId === "trip") return onOpenTrip()
+    if (route !== "games") return onBack()
     setSelectedGame(gameId)
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       || document.documentElement.dataset.miyukiMotion === "reduced"
@@ -122,11 +146,11 @@ export function GamesHub() {
     const GameComponent = game.component
     return (
       <section data-testid="game-expanded" className="game-expanded" aria-label={game.title}>
-        <button ref={backButtonRef} type="button" data-testid="game-back-button" className="back-button" onClick={() => selectGame(null)}>
+        <button ref={backButtonRef} type="button" data-cue="tap" data-testid="game-back-button" className="back-button" onClick={() => selectGame(null)}>
           <ArrowLeft aria-hidden="true" />
           ゲーム一覧に戻る
         </button>
-        <GameComponent />
+        {GameComponent ? <GameComponent /> : <SodaGame onOpenRoom={onOpenRoom} />}
       </section>
     )
   }
@@ -135,19 +159,13 @@ export function GamesHub() {
     <section className="feature-screen games-screen" aria-labelledby="games-title">
       <div className="screen-hero screen-hero-games">
         <div>
-          <p className="screen-kicker">CAT CAFE GAMES</p>
+          <p className="screen-kicker">{GAMES.length}つのゲーム</p>
           <h2 id="games-title">ゲーム攻略室</h2>
-          <p>反射神経・知識・観察力・記憶力を競う6種目。<br />難易度と記録を比べて、自分の得意を探せます。</p>
+          <p>今日はどれで遊ぶ？</p>
         </div>
         <div className="screen-hero-cat" aria-hidden="true">
-          <Image src={skin.assets.gameGuide} alt="" fill sizes="120px" />
+          <Image src={assetPath("/cafe/games.webp")} alt="" fill sizes="120px" />
         </div>
-      </div>
-
-      <div className="game-hub-summary" aria-label="ゲームの特徴">
-        <span><Sparkles aria-hidden="true" /><strong>{GAMES.length}</strong>競技</span>
-        <span><Trophy aria-hidden="true" />ベスト記録</span>
-        <span><PawPrint aria-hidden="true" />3段階の難易度</span>
       </div>
 
       <div className="game-list-grid">
@@ -158,17 +176,17 @@ export function GamesHub() {
               key={game.id}
               ref={(node) => { gameButtonRefs.current[game.id] = node }}
               type="button"
+              data-cue={game.id === "soda" ? "fizz" : "tap"}
               data-testid="game-card"
               className="game-choice"
               data-tone={game.tone}
               onClick={() => selectGame(game.id)}
             >
-              <span className="game-choice-art" aria-hidden="true">
-                <Image src={game.artSrc ? assetPath(game.artSrc) : skin.assets.gameCards[game.artKey]} alt="" fill sizes="(max-width: 559px) 120px, 280px" />
+              <span className="game-choice-art" data-game={game.id} aria-hidden="true">
+                <Image src={assetPath(game.artSrc ?? "/cafe/game-" + game.id + ".webp")} alt="" fill sizes="(max-width: 559px) 120px, 280px" />
                 <span className="game-choice-icon"><Icon /></span>
               </span>
               <span className="game-choice-copy">
-                {game.id === "rescue" && <em>反射神経</em>}
                 <strong>{game.title}</strong>
                 <span>{game.description}</span>
                 <span className="game-choice-detail">{game.detail}</span>
