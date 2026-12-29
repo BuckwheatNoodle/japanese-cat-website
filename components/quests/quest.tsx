@@ -24,6 +24,9 @@ function recover(key:string,night:boolean):Resume|null{
   }else if(!Array.isArray(r.grid)||r.grid.length!==(r.guild?6:20)||![r.stock,r.open,r.locks,r.picks,r.charms].every(Array.isArray)||r.life<1)return null
   return data
 }
+function firstBoss(run:Run){
+  return "stage" in run ? run.stage>=5 : run.boss>1 || (run.boss===1&&!run.mobs.some(m=>m.boss))
+}
 const modes=["normal","hard","daily"] as const
 const labels=["ふつう","手ごわい","日替わり"]
 const sounds:Record<Sound,[number,number,number,OscillatorType]>={
@@ -66,8 +69,11 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
     if(!state.settings.soundEnabled)void audio.current?.suspend().catch(()=>{})
   },[state.settings])
   useEffect(()=>{
-    setResume(recover(prefix,night))
-    unlock(!!read(prefix+".bonus"))
+    const saved=recover(prefix,night)
+    setResume(saved)
+    const cleared=!!saved && firstBoss(saved.run)
+    unlock(cleared||!!read(prefix+".bonus"))
+    if(cleared)write(prefix+".bonus",true)
     const history=read(prefix+".history")
     if(history && typeof history==="object")setRecords(history)
     return ()=>{void audio.current?.close().catch(()=>{});audio.current=null}
@@ -107,7 +113,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
       latest.current={...session,run:run as Run}
       write(prefix,latest.current)
       const current=latest.current.run
-      if(!unlocked && ("stage" in current?current.stage>=5:current.boss>1||current.boss===1&&!current.mobs.some(m=>m.boss))){
+      if(!unlocked && firstBoss(current)){
         unlock(true);notify(true);write(prefix+".bonus",true)
       }
     }

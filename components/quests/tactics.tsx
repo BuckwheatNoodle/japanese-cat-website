@@ -170,7 +170,7 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
     <div className={c.left}>
       <button className={c.foe} data-boss={boss(r)||!!r.risk} onClick={()=>showHelp(true)}>
         <Icon n={lead.icon}/><div><strong>{boss(r)?"BOSS　":r.risk?"賞金首　":""}{enemyNames[lead.id]}</strong><small>{foes} ・ 敵の情報へ</small></div>
-        {r.charms.map(i=><Icon key={i} n={relics[i][2]}/>)}<span>{r.score} 点</span>
+        {r.charms.length>0&&<b className={c.charms}><Icon n={15}/>×{r.charms.length}</b>}<span>{r.score} 点</span>
       </button>
       <div className={c.mat} data-guild={guild}>
         <div className={c.minirow}>
@@ -235,7 +235,8 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
       <p>商品 → マスの順にタップ。ドラッグでも置けるよ。置いた後も選んで移動・交換・売却。鍵で商品を次回もキープ。</p>
       <p>{guild?"同じ職業を重ねて3匹で進化。次はさらに2匹。前列が攻撃を受け、後列の弓・魔法・回復役を守るよ。同じ所属の異なる職業が2・3種類で強化。王国は体力、森は攻撃、星は毎手回復。":"同じ道具を重ねて最大Lv.3。上下左右の相性で強化されると金色に光るよ。＋マスを3コインで広げよう。"}</p>
       <p>毎戦全回復。{guild?12:10}ターン以内に倒せないとハート−1。4・8戦目のお宝はこの冒険中ずっと有効！</p>
-      {r.charms.map(i=><small key={i}>{relics[i][0]} ・ {relics[i][1]}</small>)}
+      {r.charms.length>0&&<h2>持っているお宝</h2>}
+      {r.charms.map(i=><div className={c.entry} key={i}><Icon n={relics[i][2]}/><div>{relics[i][0]}<small>{relics[i][1]}</small></div></div>)}
       <button className={c.main} onClick={()=>showHelp(false)}>わかった！</button>
     </section></div>}
   </div>

@@ -267,3 +267,14 @@
 .heroes[data-expanded=true]{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .heroes[data-expanded=true] button{font-size:clamp(11px,3vw,15px)}
 .heroes[data-expanded=true] small{font-size:clamp(9px,2.25vw,11px);white-space:normal}
+
+.foe span{white-space:nowrap;flex-shrink:0}
+.foe div{min-width:0}
+.foe small{text-wrap:balance}
+.charms{display:flex;align-items:center;font-size:12px;gap:2px;color:var(--brand)}
+.foe .charms .icon{width:24px}
+@media(max-width:365px){
+  .quest .foe{gap:4px}
+  .foe span{font-size:12px}
+  .foe .charms .icon{width:19px}
+}

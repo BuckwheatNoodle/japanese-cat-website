@@ -39,9 +39,9 @@ for(const game of ["shop","guild","survivor"]){
        await p.evaluate(g=>{
          const key="miyuki.quest.v1."+g
          const data=JSON.parse(localStorage.getItem(key))
-         Object.assign(data.run,{phase:"prepare",stage:12,gold:25,streak:11,score:9600,risk:0,offer:0,
-           charms:[1,3,7],open:data.run.open.map(()=>true),
-           grid:data.run.grid.map((_,i)=>({id:g==="guild"?[0,7,4,1,3,11][i]:i%15,lv:i%3===0?3:2,copies:1}))})
+         Object.assign(data.run,{phase:"prepare",stage:12,gold:25,streak:11,seen:Array.from({length:g==="guild"?12:15},(_,i)=>i),score:9600,risk:0,offer:0,
+           charms:[0,1,2,3,4,6,7],open:data.run.open.map(()=>true),
+           grid:data.run.grid.map((_,i)=>({id:g==="guild"?[0,7,4,1,3,11][i]:i%15,lv:g==="guild"?3:i%3===0?3:2,copies:1}))})
          localStorage.setItem(key,JSON.stringify(data))
        },game)
        await p.reload()
