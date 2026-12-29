@@ -1,7 +1,12 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowRight, CircleDollarSign, Gamepad2, PawPrint, Sparkles } from "lucide-react"
+import { useState } from "react"
+import { useProgression } from "./progression-provider"
+import { SodaGlass } from "./soda-glass"
+import { houseRecipe } from "@/lib/soda"
+import styles from "./cafe-home.module.css"
+import { ArrowRight, CircleDollarSign, Gamepad2, Heart, PawPrint, Sparkles } from "lucide-react"
 import { useSkin } from "@/components/skin-provider"
 import type { TabId } from "@/components/bottom-tabs"
 import { HomePassport, type ActivityTab } from "@/components/home-passport"
@@ -14,9 +19,18 @@ type HeroProps = {
   recommendation: ActivityTab
   coins: number
   onOpenClub: () => void
+  onOpenSoda: () => void
 }
 
-export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, coins, onOpenClub }: HeroProps) {
+const greetings = ["ごろごろ…", "そこ、そこ！", "お返しの、すりすり。", "美雪も一緒に遊ぼうよ！"]
+
+export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, coins, onOpenClub, onOpenSoda }: HeroProps) {
+  const { state, dailyMissions } = useProgression()
+  const [pets, setPets] = useState(0)
+  const finished = dailyMissions.filter((mission) => mission.completed)
+  const available = finished.filter((mission) => !mission.claimed).reduce((sum, mission) => sum + mission.reward, 0)
+  const featured = state.room.menuCreations.find((item) => item.id === state.room.featuredMenuId)
+  const best = state.stats.gameHighScores.soda
   const { skin } = useSkin()
 
   const activities = [
@@ -31,7 +45,7 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
         美雪のねこカフェ、今日も開店中
       </h2>
 
-      <div className="hero-art">
+      <div className={"hero-art " + styles.window}>
         <Image
           src={skin.assets.hero}
           alt="クリームソーダのある猫カフェで、茶トラ猫を抱っこして笑う美雪"
@@ -39,9 +53,24 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
           sizes="(max-width: 640px) 100vw, 760px"
           priority
         />
+        <button type="button" className={styles.pet} onClick={() => setPets((value) => value + 1)} aria-label="トラちゃんをなでる">
+          <span><Heart key={pets} aria-hidden="true" fill="currentColor" /></span>
+        </button>
+        <span role="status" className={styles.bubble}>
+          {pets > 0 && <span key={pets}>{greetings[(pets - 1) % greetings.length]}</span>}
+        </span>
       </div>
 
       <div className="home-actions">
+        <button type="button" className={styles.invite} onClick={onOpenSoda}>
+          <span className={styles.sample} aria-hidden="true"><SodaGlass recipe={featured ?? houseRecipe} width={108} /></span>
+          <span className={styles.inviteCopy}>
+            <small><Sparkles size={14} aria-hidden="true" />{best ? "ベスト ★ " + best + " / 9" : "日替わりの注文"}</small>
+            <strong>三匹のソーダ屋さん</strong>
+            <span>なぞなぞを解いて、三杯作ろう！</span>
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </button>
         <button type="button" className="play-button" onClick={() => onNavigate("games")}>
           <span className="play-icon" aria-hidden="true">
             <Gamepad2 />
@@ -79,7 +108,11 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
             <small><Sparkles aria-hidden="true" /> MIYUKI CAT CLUB</small>
             <strong>猫クラブ活動ボード</strong>
             <span>ミッション・カフェ編集・いつもの三匹図鑑</span>
-            <b><CircleDollarSign aria-hidden="true" /> {coins.toLocaleString("ja-JP")} にゃんコイン</b>
+            <b><CircleDollarSign aria-hidden="true" /> {available ? available + " コインを受け取りに行く" : coins.toLocaleString("ja-JP") + " にゃんコイン"}</b>
+            <span className={styles.missions}>
+              今日の達成 {finished.length} / {dailyMissions.length}
+              {dailyMissions.map((mission) => <PawPrint key={mission.id} size={16} aria-hidden="true" fill={mission.completed ? "currentColor" : "none"} />)}
+            </span>
           </span>
           <ArrowRight className="home-club-arrow" aria-hidden="true" />
         </button>

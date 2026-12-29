@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { ArrowLeft, Camera, Cat, Check, CircleDollarSign, Eye, Home, MessageCircle, PackageOpen, Pencil, Plus, ShoppingBag, Sparkles, Trash2 } from "lucide-react"
 import { ExperienceArtwork } from "@/components/experience-artwork"
+import { SodaGlass } from "./soda-glass"
 import { CafeMenuMaker } from "@/components/cafe-menu-maker"
 import { useProgression } from "@/components/progression-provider"
 import styles from "@/components/experience.module.css"
@@ -252,7 +253,7 @@ export function RoomStudio({
               </button>
             )
           })}
-          {featuredMenu && <span className={styles.featuredMenu} aria-label="メニュー工房で作ったおすすめ"><i data-base={featuredMenu.base} /><b>{featuredMenu.topping === "star" ? "★" : featuredMenu.topping === "cookie" ? "猫" : "●"}</b></span>}
+          {featuredMenu && <span className={styles.featuredMenu} aria-label="メニュー工房で作ったおすすめ"><SodaGlass recipe={featuredMenu} width={42} /></span>}
           {viewMode === "visit" && <div className={styles.roomCats} aria-label="カフェでくつろぐ三匹">
             <button type="button" data-place={equipped.floorCenter ? "tower" : "table"} onClick={() => setCatMessage(equipped.floorCenter ? "トラちゃんは遊び場の一番高い場所から、店内を元気に見回しています。" : "トラちゃんは新しい家具を一周して、いちばん楽しい席を選びました。")}><ExperienceArtwork src="/content/collections/cats/maron.webp" alt="茶トラのトラちゃん" className={styles.roomCatArt} fit="cover" /><span>トラちゃん</span></button>
             <button type="button" data-place={equipped.shelf ? "shelf" : "window"} onClick={() => setCatMessage(equipped.shelf ? "キキは棚の並びを確認して、今日も異常なしと小さくうなずきました。" : "キキは窓辺から店内を静かに観察しています。")}><ExperienceArtwork src="/content/collections/cats/kuro.webp" alt="黒猫のキキ" className={styles.roomCatArt} fit="cover" /><span>キキ</span></button>

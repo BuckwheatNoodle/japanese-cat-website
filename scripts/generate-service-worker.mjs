@@ -34,6 +34,7 @@ async function walkFiles(directory, relativeDirectory = "") {
 
 function isCoreAsset(relativePath) {
   if (["index.html", "404.html", "offline.html", "manifest.webmanifest"].includes(relativePath)) return true
+  if (/^content\/(?:collections\/cats\/(?:maron|kuro|yuki)|room\/items\/table-creamsoda)\.webp$/.test(relativePath)) return true
   if (relativePath.startsWith("pwa/")) return true
 
   if (relativePath.startsWith("_next/static/")) {

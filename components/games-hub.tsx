@@ -3,10 +3,11 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChevronRight, Layers, Lightbulb, PawPrint, Sparkles, Trophy, WandSparkles } from "lucide-react"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, PawPrint, Sparkles, Trophy, WandSparkles } from "lucide-react"
 import { useSkin } from "@/components/skin-provider"
 import { assetPath } from "@/lib/utils"
 
+const SodaGame = dynamic(() => import("./soda-game").then((m) => m.SodaGame), { loading: () => <p role="status">カフェの開店準備中…</p> })
 const CatGame = dynamic(() => import("@/components/cat-game").then((m) => m.CatGame))
 const CatQuiz = dynamic(() => import("@/components/cat-quiz").then((m) => m.CatQuiz))
 const CatBreedQuiz = dynamic(() => import("@/components/cat-breed-quiz").then((m) => m.CatBreedQuiz))
@@ -21,7 +22,7 @@ type GameDef = {
   detail: string
   icon: React.ElementType
   tone: "coral" | "mint" | "butter" | "lavender" | "blush"
-  component: React.ComponentType
+  component: React.ComponentType | null
   artKey: string
   artSrc?: string
 }
@@ -36,6 +37,17 @@ const GAMES: GameDef[] = [
     tone: "coral",
     component: CatGame,
     artKey: "rescue",
+  },
+  {
+    id: "soda",
+    title: "三匹のソーダ屋さん",
+    description: "三匹が届けるなぞなぞを解いて、注文どおりの一杯を作ろう",
+    detail: "日替わり3杯・全81通り",
+    icon: ChefHat,
+    tone: "mint",
+    component: null,
+    artKey: "soda",
+    artSrc: "/content/room/items/table-creamsoda.webp",
   },
   {
     id: "quiz",
@@ -90,9 +102,17 @@ const GAMES: GameDef[] = [
   },
 ]
 
-export function GamesHub() {
+type GamesHubProps = {
+  sodaOpen: boolean
+  onOpenSoda: () => void
+  onBack: () => void
+  onOpenRoom: () => void
+}
+
+export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
   const { skin } = useSkin()
-  const [selectedGame, setSelectedGame] = useState<string | null>(null)
+  const [localGame, setSelectedGame] = useState<string | null>(null)
+  const selectedGame = sodaOpen ? "soda" : localGame
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
   const gameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const returnToGameRef = useRef<string | null>(null)
@@ -111,6 +131,8 @@ export function GamesHub() {
 
   const selectGame = (gameId: string | null) => {
     if (gameId) returnToGameRef.current = gameId
+    if (gameId === "soda") return onOpenSoda()
+    if (sodaOpen) return onBack()
     setSelectedGame(gameId)
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       || document.documentElement.dataset.miyukiMotion === "reduced"
@@ -126,7 +148,7 @@ export function GamesHub() {
           <ArrowLeft aria-hidden="true" />
           ゲーム一覧に戻る
         </button>
-        <GameComponent />
+        {GameComponent ? <GameComponent /> : <SodaGame onOpenRoom={onOpenRoom} />}
       </section>
     )
   }
@@ -137,7 +159,7 @@ export function GamesHub() {
         <div>
           <p className="screen-kicker">CAT CAFE GAMES</p>
           <h2 id="games-title">ゲーム攻略室</h2>
-          <p>反射神経・知識・観察力・記憶力を競う6種目。<br />難易度と記録を比べて、自分の得意を探せます。</p>
+          <p>ねこを助けたり、なぞなぞを解いたり。<br />今日はどの遊びにする？</p>
         </div>
         <div className="screen-hero-cat" aria-hidden="true">
           <Image src={skin.assets.gameGuide} alt="" fill sizes="120px" />
