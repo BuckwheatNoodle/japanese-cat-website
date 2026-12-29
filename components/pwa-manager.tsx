@@ -197,8 +197,15 @@ export function PwaManager() {
       }
     }
 
+    let hasController = Boolean(navigator.serviceWorker.controller)
     const handleControllerChange = () => {
       if (disposed || refreshingRef.current) return
+      // The initial clients.claim() already controls this page. Reloading here
+      // would interrupt the first game while its assets finish caching.
+      if (!hasController) {
+        hasController = Boolean(navigator.serviceWorker.controller)
+        return
+      }
       refreshingRef.current = true
       window.location.reload()
     }
