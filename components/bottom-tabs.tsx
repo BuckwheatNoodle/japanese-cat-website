@@ -1,24 +1,23 @@
 "use client"
 
 import Image from "next/image"
-import { useSkin } from "@/components/skin-provider"
-import type { SkinAssets } from "@/lib/skins"
+import { assetPath } from "@/lib/utils"
 
 export type TabId = "home" | "games" | "coloring" | "fortune" | "diary"
 
 type Tab = {
   id: TabId
   label: string
-  assetKey: keyof Pick<SkinAssets, "navHome" | "navGames" | "navColoring" | "navFortune" | "navDiary">
+
   testId: string
 }
 
 const TABS: Tab[] = [
-  { id: "home", label: "ホーム", assetKey: "navHome", testId: "tab-home" },
-  { id: "games", label: "ゲーム", assetKey: "navGames", testId: "tab-games" },
-  { id: "coloring", label: "ぬりえ", assetKey: "navColoring", testId: "tab-coloring" },
-  { id: "fortune", label: "占い", assetKey: "navFortune", testId: "tab-fortune" },
-  { id: "diary", label: "日記", assetKey: "navDiary", testId: "tab-diary" },
+  { id: "home", label: "ホーム", testId: "tab-home" },
+  { id: "games", label: "ゲーム", testId: "tab-games" },
+  { id: "coloring", label: "ぬりえ", testId: "tab-coloring" },
+  { id: "fortune", label: "占い", testId: "tab-fortune" },
+  { id: "diary", label: "日記", testId: "tab-diary" },
 ]
 
 type BottomTabsProps = {
@@ -27,7 +26,6 @@ type BottomTabsProps = {
 }
 
 export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
-  const { skin } = useSkin()
 
   return (
     <nav data-testid="bottom-tabs" className="bottom-tabs" aria-label="メインメニュー">
@@ -38,13 +36,14 @@ export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
             <button
               key={tab.id}
               type="button"
+              data-cue="tap"
               data-testid={tab.testId}
               aria-current={isActive ? "page" : undefined}
               onClick={() => onTabChange(tab.id)}
               className="bottom-tab"
             >
               <span className="tab-icon-wrap" aria-hidden="true">
-                <Image src={skin.assets[tab.assetKey]} alt="" fill sizes="40px" />
+                <Image src={assetPath("/cafe/" + (tab.id === "home" ? "cafe" : tab.id) + ".webp")} alt="" fill sizes="40px" />
               </span>
               <span>{tab.label}</span>
             </button>

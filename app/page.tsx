@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlertTriangle, PawPrint } from "lucide-react"
 import { Header } from "@/components/header"
+import { CafeSounds } from "@/components/cafe-sounds"
 import { Hero } from "@/components/hero"
 import { BottomTabs, type TabId } from "@/components/bottom-tabs"
 import { GamesHub } from "@/components/games-hub"
@@ -154,9 +155,10 @@ function MiyukiCatApp() {
   return (
     <div className="site-frame">
       <a className="skip-link" href="#main-content">本文へ移動</a>
+      <CafeSounds />
       <Header coins={state.wallet.nyanCoins} onOpenClub={() => changeView("club")} onOpenSettings={() => changeView("settings")} />
 
-      <main id="main-content" className="main-stage" tabIndex={-1}>
+      <main id="main-content" className="main-stage" data-screen={activeView} tabIndex={-1}>
         {activeView === "home" && (
           <div data-testid="home-content" className="screen-enter">
             <Hero
@@ -166,7 +168,6 @@ function MiyukiCatApp() {
               visitedTabs={visitedTabs}
               lastActivity={lastActivity}
               recommendation={recommendation}
-              coins={state.wallet.nyanCoins}
             />
           </div>
         )}

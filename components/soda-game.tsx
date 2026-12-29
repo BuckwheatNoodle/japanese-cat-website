@@ -85,6 +85,7 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
 
       {done ? (
         <div className={css.result}>
+          <div className={css.confetti} aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} />)}</div>
           <h3 role="status">{total === 9 ? "満点のソーダ職人！" : "今日もおつかれさま！"}　★ {total} / 9</h3>
           <p>{saved ? "三匹と作った一杯を選んで、カフェに飾ろう。" : "記録を保存できませんでした。設定で記録の状態を確認してね。"}</p>
           <div className={css.tray}>
@@ -97,12 +98,12 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
           </div>
           <FeatureDrink key={menuId(draft)} recipe={draft} />
           <button type="button" className={css.secondary} onClick={onOpenRoom}><Store size={18} />カフェ編集室へ</button>
-          <button type="button" className={css.secondary} onClick={onReplay}><RotateCcw size={18} />別の注文で遊ぶ</button>
+          <button type="button" className={css.secondary} data-cue="fizz" onClick={onReplay}><RotateCcw size={18} />別の注文で遊ぶ</button>
         </div>
       ) : (
         <>
           <div className={css.guest}>
-            <Image src={assetPath(guest.art)} alt="" width={72} height={72} />
+            <Image src={assetPath(["/cafe/tora.webp", "/cafe/kiki.webp", "/cafe/fuwa.webp"][round])} alt="" width={72} height={72} />
             <p><strong>{guest.name}</strong>{served ? guest.thanks : guest.line}</p>
           </div>
           <div className={css.counter}>
@@ -122,7 +123,7 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
           {served ? (
             <div className={css.result}>
               <strong role="status">{stars[round]}つ星の一杯！</strong>
-              <button type="button" className={css.primary} onClick={next}>次の注文へ <ArrowRight size={18} /></button>
+              <button type="button" className={css.primary} data-cue="tap" onClick={next}>次の注文へ <ArrowRight size={18} /></button>
             </div>
           ) : (
             <>
@@ -139,7 +140,7 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
                 setDraft(recipe)
               }} />
               <p role="status" className={css.feedback}>{feedback || "メモに合わせて、材料を選んでね。"}</p>
-              <button type="button" className={css.primary} aria-disabled={Boolean(feedback)} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
+              <button type="button" data-cue={mismatches(draft, order).length ? "soft" : "shine"} className={css.primary} aria-disabled={Boolean(feedback)} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
               <p className={css.rules}>一杯につき星3つからスタート。お直しやヒントで星が1つ減るよ。何度やり直しても最後の星は残るよ。</p>
             </>
           )}

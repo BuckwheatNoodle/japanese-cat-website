@@ -127,7 +127,7 @@
 .primary { background: var(--skin-action); color: white; box-shadow: 0 4px var(--skin-coral-strong); }
 .primary[aria-disabled="true"] { opacity: .6; cursor: default; }
 .secondary { background: var(--skin-paper-warm); border: 1px solid var(--skin-line); }
-.result { display: grid; gap: 14px; margin: 20px auto 0; text-align: center; }
+.result { position: relative; display: grid; gap: 14px; margin: 20px auto 0; text-align: center; }
 .result h3, .result strong { color: var(--skin-coral-ink); font-weight: 900; font-size: 1.15rem; }
 .tray button { flex-direction: column; padding: 8px 3px; }
 .gallery { margin-top: 15px; text-align: center; }
@@ -149,4 +149,14 @@
 
 @media (hover: hover) {
   .shop button:hover:not(:disabled), .gallery button:hover, .picker button:hover { transform: translateY(-2px); }
+}
+.confetti { pointer-events: none; position: absolute; inset: 0; display: flex; justify-content: space-around; }
+.confetti i { width: 9px; height: 15px; background: #ff796c; border-radius: 3px; animation: scatter 1.2s ease-in both; }
+.confetti i:nth-child(2n) { background: #62cba4; animation-duration: 1.55s; }
+.confetti i:nth-child(3n) { background: #ffbc37; animation-delay: .15s; }
+.confetti i:nth-child(4n) { background: #ba95d4; animation-delay: .31s; }
+@keyframes scatter {
+  0% { opacity: 0; transform: translate(-12px,-36px); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(20px,300px) rotate(500deg); }
 }

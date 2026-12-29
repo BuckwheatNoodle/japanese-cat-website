@@ -144,7 +144,7 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
     const GameComponent = game.component
     return (
       <section data-testid="game-expanded" className="game-expanded" aria-label={game.title}>
-        <button ref={backButtonRef} type="button" data-testid="game-back-button" className="back-button" onClick={() => selectGame(null)}>
+        <button ref={backButtonRef} type="button" data-cue="tap" data-testid="game-back-button" className="back-button" onClick={() => selectGame(null)}>
           <ArrowLeft aria-hidden="true" />
           ゲーム一覧に戻る
         </button>
@@ -162,7 +162,7 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
           <p>ねこを助けたり、なぞなぞを解いたり。<br />今日はどの遊びにする？</p>
         </div>
         <div className="screen-hero-cat" aria-hidden="true">
-          <Image src={skin.assets.gameGuide} alt="" fill sizes="120px" />
+          <Image src={assetPath("/cafe/games.webp")} alt="" fill sizes="120px" />
         </div>
       </div>
 
@@ -180,6 +180,7 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
               key={game.id}
               ref={(node) => { gameButtonRefs.current[game.id] = node }}
               type="button"
+              data-cue={game.id === "soda" ? "fizz" : "tap"}
               data-testid="game-card"
               className="game-choice"
               data-tone={game.tone}

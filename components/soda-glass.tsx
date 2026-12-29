@@ -73,7 +73,7 @@ export function SodaGlass({ recipe, width = 160 }: { recipe: Recipe; width?: num
       <path d="M72 71l4-2m27 9 4 1m17-14 3 3m-39-8 2 2m-28 19 4 2m68 2 3-3" stroke={recipe.scoop === "strawberry" ? "#d54660" : "#8d5e38"} opacity=".56" />
       <Topping kind={recipe.topping} />
       <path d="M38 83Q100 109 162 83M53 109Q48 152 62 160" stroke="white" strokeWidth="6" opacity=".83" />
-      <g stroke="#fff" strokeWidth="2" opacity=".85">
+      <g className="cafe-fizz" stroke="#fff" strokeWidth="2" opacity=".85">
         {[[65,115,5],[140,114,4],[131,164,6],[89,176,4],[67,141,3],[142,145,3],[111,167,2],[72,163,2]].map(([x,y,r]) => <circle key={x} cx={x} cy={y} r={r} />)}
       </g>
       <circle cx="100" cy="135" r="33" fill="#fff9e6" stroke="#fff" strokeWidth="4" opacity=".8" />

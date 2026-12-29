@@ -17,7 +17,7 @@ export function IngredientPicker({ recipe, onChange }: { recipe: Recipe; onChang
           <legend>{titles[key]}</legend>
           <div>
             {ingredients[key].map(([id, name]) => (
-              <button key={id} type="button" aria-pressed={recipe[key] === id} onClick={() => onChange({ ...recipe, [key]: id })}>
+              <button key={id} type="button" data-cue="fizz" aria-pressed={recipe[key] === id} onClick={() => onChange({ ...recipe, [key]: id })}>
                 {recipe[key] === id && <Check size={14} aria-hidden="true" />}
                 {name}
               </button>
@@ -44,7 +44,7 @@ export function FeatureDrink({ recipe }: { recipe: Recipe }) {
 
   return (
     <>
-      <button type="button" className={styles.menuSaveButton} onClick={save} disabled={active}>
+      <button type="button" data-cue="tap" className={styles.menuSaveButton} onClick={save} disabled={active}>
         {active ? <><Check aria-hidden="true" />カフェに展示中</> : <><Sparkles aria-hidden="true" />カフェに飾る</>}
       </button>
       {failed && !active && <p role="alert">保存できませんでした。設定で記録の状態を確認してね。</p>}
@@ -80,7 +80,7 @@ export function CafeMenuMaker() {
           <p>最近の24作品から選んで、また作れるよ。</p>
           <div>
             {[...menuCreations].reverse().map((item) => (
-              <button type="button" key={item.id} aria-pressed={menuId(draft) === item.id}
+              <button type="button" key={item.id} data-cue="tap" aria-pressed={menuId(draft) === item.id}
                 aria-label={recipeName(item) + (item.id === featuredMenuId ? " 展示中" : "")} onClick={() => setDraft(item)}>
                 <SodaGlass recipe={item} width={68} />
                 {item.id === featuredMenuId && <small>展示中</small>}

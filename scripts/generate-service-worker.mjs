@@ -35,13 +35,14 @@ async function walkFiles(directory, relativeDirectory = "") {
 function isCoreAsset(relativePath) {
   if (["index.html", "404.html", "offline.html", "manifest.webmanifest"].includes(relativePath)) return true
   if (/^content\/(?:collections\/cats\/(?:maron|kuro|yuki)|room\/items\/table-creamsoda)\.webp$/.test(relativePath)) return true
+  if (relativePath.startsWith("cafe/") || /^sounds\/(?:cafe-.*\.wav|(?:cute-cat|cat-meow)\.mp3)$/.test(relativePath)) return true
   if (relativePath.startsWith("pwa/")) return true
 
   if (relativePath.startsWith("_next/static/")) {
     return /\.(?:js|css|woff2?|json)$/i.test(relativePath) && !relativePath.endsWith(".map")
   }
 
-  if (/^skins\/cream-soda\/(?:hero-cafe-v2|activity-(?:coloring|fortune|diary)|footer-trim-cropped|nav-(?:home|games|coloring|fortune|diary))\.webp$/i.test(relativePath)) {
+  if (/^skins\/cream-soda\/(?:footer-trim-cropped)\.webp$/i.test(relativePath)) {
     return true
   }
 

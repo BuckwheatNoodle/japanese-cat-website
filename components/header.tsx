@@ -1,10 +1,9 @@
 "use client"
 
 import Image from "next/image"
-import { Cherry, CircleDollarSign, Music2, Settings, VolumeX } from "lucide-react"
+import { Music2, Settings, VolumeX, Volume2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { assetPath } from "@/lib/utils"
-import { useSkin } from "@/components/skin-provider"
 import { useProgression } from "@/components/progression-provider"
 import { useToast } from "@/hooks/use-toast"
 
@@ -15,7 +14,6 @@ type HeaderProps = {
 }
 
 export function Header({ coins, onOpenClub, onOpenSettings }: HeaderProps) {
-  const { skin } = useSkin()
   const { state, updateSettings } = useProgression()
   const { toast } = useToast()
   const [isMusicEnabled, setIsMusicEnabled] = useState(false)
@@ -102,10 +100,10 @@ export function Header({ coins, onOpenClub, onOpenSettings }: HeaderProps) {
 
       <header className="site-header">
         <div className="header-inner">
-          <button type="button" className="header-coin-button" onClick={onOpenClub} aria-label={`猫クラブを開く。${coins}にゃんコイン`}>
-            <CircleDollarSign aria-hidden="true" /><span>{coins.toLocaleString("ja-JP")}</span>
+          <h1><Image src={assetPath("/cafe/tora.webp")} alt="" width={52} height={52} priority />美雪の猫ページ</h1>
+          <button type="button" data-cue="tap" className="header-coin-button" onClick={onOpenClub} aria-label={`猫クラブを開く。${coins}にゃんコイン`}>
+            <Image src={assetPath("/cafe/coin.webp")} width={32} height={32} alt="" /><span>{coins.toLocaleString("ja-JP")}</span>
           </button>
-          <h1>美雪の猫ページ</h1>
           <div className="header-actions">
             <button
               type="button"
@@ -116,16 +114,20 @@ export function Header({ coins, onOpenClub, onOpenSettings }: HeaderProps) {
               aria-label={isMusicPending ? "BGMを準備中" : isMusicEnabled ? "BGMを止める" : "BGMを流す"}
               aria-pressed={isMusicEnabled}
             >
-              <Cherry className="music-cherry" aria-hidden="true" />
-              {isMusicEnabled ? <Music2 className="music-status" aria-hidden="true" /> : <VolumeX className="music-status" aria-hidden="true" />}
+              <Music2 aria-hidden="true" />
             </button>
-            <button type="button" className="settings-button" onClick={onOpenSettings} aria-label="見やすさと設定を開く">
+            <button type="button" className="settings-button" aria-pressed={state.settings.soundEnabled}
+              aria-label={state.settings.soundEnabled ? "すべての音を消す" : "音をオンにする"}
+              onClick={() => {
+                const result = updateSettings({ soundEnabled: !state.settings.soundEnabled })
+                if (!result.ok) toast({ title: "音の設定を保存できませんでした" })
+              }}>
+              {state.settings.soundEnabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+            </button>
+            <button type="button" data-cue="tap" className="settings-button" onClick={onOpenSettings} aria-label="見やすさと設定を開く">
               <Settings aria-hidden="true" />
             </button>
           </div>
-        </div>
-        <div className="awning" aria-hidden="true">
-          <Image src={skin.assets.awning} alt="" fill sizes="100vw" priority />
         </div>
       </header>
     </>
