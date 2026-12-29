@@ -40,7 +40,7 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
   ]
 
   return (
-    <section className="home-screen" aria-labelledby="home-title">
+    <section className={"home-screen " + styles.home} aria-labelledby="home-title">
       <h2 id="home-title" className="sr-only">
         美雪のねこカフェ、今日も開店中
       </h2>
@@ -50,7 +50,7 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
           src={skin.assets.hero}
           alt="クリームソーダのある猫カフェで、茶トラ猫を抱っこして笑う美雪"
           fill
-          sizes="(max-width: 640px) 100vw, 760px"
+          sizes="(max-width: 719px) 100vw, 420px"
           priority
         />
         <button type="button" className={styles.pet} onClick={() => setPets((value) => value + 1)} aria-label="トラちゃんをなでる">
@@ -61,7 +61,7 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, co
         </span>
       </div>
 
-      <div className="home-actions">
+      <div className={"home-actions " + styles.actions}>
         <button type="button" className={styles.invite} onClick={onOpenSoda}>
           <span className={styles.sample} aria-hidden="true"><SodaGlass recipe={featured ?? houseRecipe} width={108} /></span>
           <span className={styles.inviteCopy}>

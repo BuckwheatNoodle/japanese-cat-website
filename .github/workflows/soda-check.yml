@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -18,7 +18,9 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm run check
       - run: npm run build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /japanese-cat-website
-      - run: npx playwright install chromium
-      - run: npx playwright test e2e/soda.spec.ts --workers=1 --reporter=list
+      - run: npx playwright install --only-shell chromium
+      - name: Test built pages
+        run: |
+          npm run preview &
+          sleep 2
+          npx playwright test --grep-invert 'スクリーンショット' --workers=2 --reporter=list

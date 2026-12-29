@@ -13,6 +13,8 @@ test("毎日、三杯で全材料を使い、81回で全レシピを一巡する
 
 test("トラちゃんをなでて、三杯作って、カフェに飾る", async ({ page }) => {
   await page.goto("/")
+  await expect(page.getByRole("button", { name: /三匹のソーダ屋さん/ })).toBeInViewport({ ratio: 0.9 })
+  await expect(page.getByRole("button", { name: /ゲームを選ぶ/ })).toBeInViewport({ ratio: 0.9 })
   await page.getByRole("button", { name: "トラちゃんをなでる" }).click()
   await expect(page.getByText("ごろごろ…", { exact: true })).toBeVisible()
   await page.getByRole("button", { name: /三匹のソーダ屋さん/ }).click()
