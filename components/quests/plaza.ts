@@ -150,7 +150,7 @@ export function plaza(el:HTMLCanvasElement,effects:HTMLCanvasElement,hero:number
       if(m.wind>0||m.boss)ring(m.x,m.y,z*1.1,m.wind>0?"#ff5545":m.frost>0?"#5dfbff":"#ffc642")
       if(m.wind>0)sprite(3,m.x,m.y,2*z+.6,.54)
     }
-    for(const p of r.shots)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.56)
+    for(const p of r.shots)if(p.kind<0||(p.x-r.x)**2+(p.y-r.y)**2>.72)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.56)
     for(const p of orbit(r))sprite(3,p.x,p.y,.5,.74)
     geo.setDrawRange(0,a*6)
     pos.needsUpdate=uv.needsUpdate=tint.needsUpdate=true

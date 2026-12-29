@@ -27,7 +27,7 @@ export function paintEffects(ctx:CanvasRenderingContext2D,r:Night,px:number,py:n
   }
   if(!reduced){
     for(const s of r.shots){
-      if(s.kind<0)continue
+      if(s.kind<0||(s.x-r.x)**2+(s.y-r.y)**2<2.3)continue
       const x=s.x,y=s.y*cos-.47*sin
       ray(x,y,-s.dx*.056,-s.dy*.056*cos,.16,s.kind===4?"#ff8ac286":"#ffd43f70")
       ray(x,y,-s.dx*.036,-s.dy*.036*cos,.058,"#fffde5d9")

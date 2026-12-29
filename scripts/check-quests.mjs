@@ -29,6 +29,8 @@ for(const [device,width,height] of [["mobile",390,844],["mini",320,690],["wide",
    await btn("つづける").waitFor()
    const fixture=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
    const set=async(fields)=>{
+     await btn("中断してタイトルへ").click()
+     await btn("新しく始める").waitFor()
      await p.evaluate(({key,data,fields})=>{
        Object.assign(data.run,fields)
        localStorage.setItem(key,JSON.stringify(data))
@@ -39,6 +41,7 @@ for(const [device,width,height] of [["mobile",390,844],["mini",320,690],["wide",
    }
    const common={time:116.3,wave:11,boss:1,alarm:116.88,hp:62,lv:17,kills:1130,score:42000,skills:[3,2,2,2,1,0,1,1,0,0,1,0],charge:46,bursts:8,xp:16}
    await set({...common,choices:[5,2,8]})
+   await p.getByRole("heading",{name:"レベルアップ！"}).waitFor()
    await shot("upgrade")
    await p.getByRole("button",{name:/流星群/}).click()
    await btn("一時停止").click()
@@ -46,6 +49,7 @@ for(const [device,width,height] of [["mobile",390,844],["mini",320,690],["wide",
    const more=Array.from({length:42},(_,i)=>({...fixture.run.mobs[i%fixture.run.mobs.length],uid:100+i,id:i%4,x:Math.cos(i*.63)*(3+i*.13),y:Math.sin(i*.63)*(3+i*.13),hp:180,max:180}))
    await set({...common,serial:200,mobs:more,fever:3.22,charge:0,alarm:116.34,clocks:Array(12).fill(.68)})
    await btn("つづける").click()
+   await p.locator("[data-fever=true]").waitFor()
    await shot("fever")
    await expect(p.locator("body")).toBeVisible()
    console.log(device,"review OK")

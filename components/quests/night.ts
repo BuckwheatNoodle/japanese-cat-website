@@ -12,7 +12,7 @@ export const skills=[
  ["肉球ブーツ",17,"足が速くなり、次のダッシュも早くなる"],
  ["ハート薬",2,"最大HP＋15、HPを30回復"],
  ["紺碧の盾",1,"受けるダメージを12%減らす"],
- ["おさかな",4,"10秒ごとにHPを4回復"],
+ ["おさかな",4,"10秒ごとにHPを3回復"],
 ] as const
 export const pairs=[5,6,7,10,8]
 export const evolutions=["流星群","太陽の王冠","絶対零度","雷神の一撃","毛糸の銀河"]
@@ -50,7 +50,7 @@ export function restoreNight(r:Night){
   return r
 }
 export const costForFever=(r:Night)=>Math.min(108,28+11*r.bursts)
-export const needed=(r:Night)=>6+Math.floor(r.lv*4.2+.31*r.lv*r.lv)
+export const needed=(r:Night)=>6+Math.floor(r.lv*4.6+.39*r.lv*r.lv)
 export const evolved=(r:Night,i:number)=>r.skills[i]>=3 && r.skills[pairs[i]]>0
 export function choose(r:Night){
   const available=r.skills.flatMap((lv,i)=>lv<3?[i]:[])
@@ -89,12 +89,12 @@ export const orbit=(r:Night)=>Array.from({length:r.skills[1]?(r.skills[1]+1+(evo
   return {x:r.x+2*Math.cos(a),y:r.y+2*Math.sin(a)}
 })
 function spawn(r:Night,a:number,radius:number,id:number,boss:boolean){
-  const k=r.mode==="hard"?1.16:1
-  const hp=(boss?[1050,3100,6200][r.boss-1]:(12+Math.min(210,r.time)**1.44*.094)*[1,.32,2,1.25][id])*k
+  const k=r.mode==="hard"?1.12:1
+  const hp=(boss?[1540,4200,7900][r.boss-1]:(12+Math.min(210,r.time)**1.44*.094)*[1,.4,2.3,1.5][id])*k
   const x=Math.cos(a)*radius,y=Math.sin(a)*radius
   const born=(p:number,d:number)=>Math.abs(p+d)>15?p-d:p+d
   r.mobs.push({uid:++r.serial,x:born(r.x,x),y:born(r.y,y),id,hp,max:hp,boss,flash:0,burn:0,wind:0,dx:0,dy:0,
-    size:boss?1.14:.36+(id===2?.16:0),spd:(boss?2.15+.25*r.boss:(1.65+Math.min(200,r.time)*.009)*[1,1.46,.76,.88][id])*(k>1?1.09:1),
+    size:boss?1.14:.36+(id===2?.16:0),spd:(boss?2.15+.25*r.boss:(1.93+Math.min(200,r.time)*.011)*[1,1.54,.76,.94][id])*(k>1?1.035:1),
     cool:boss?2:2+random(r)*2,frost:0})
 }
 export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>void){
@@ -103,14 +103,14 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   const hard=r.mode==="hard"
   r.fever=Math.max(0,r.fever-dt)
   r.hurt=Math.max(0,r.hurt-dt)
-  const fast=(1+l[5]*.15)*(r.fever?1.75:1)
-  const power=(1+l[6]*.2)*(1+.009*(r.lv-1))*(r.fever?1.3:1)
+  const fast=(1+l[5]*.15)*(r.fever?1.65:1)
+  const power=(1+l[6]*.2)*(1+.006*(r.lv-1))*(r.fever?1.3:1)
   const phase=r.time<55?0:r.time<115?1:r.time<180?2:3
   if(r.time>=r.alarm){
-    r.alarm=r.time+[6,4.8,3.7,3.3][phase]*(hard?.83:1)
+    r.alarm=r.time+[5.4,4.5,3.9,3.4][phase]*(hard?.83:1)
     r.warnings.push({x:r.x,y:r.y,t:1.24})
     if(phase>0){
-      // Leave the sides open. Running straight through both targets becomes risky.
+      // Aim ahead of the current heading, with alternating flanks later in the run.
       const lead=4.7
       r.warnings.push({x:clamp(r.x+lead*r.dx),y:clamp(r.y+lead*r.dy),t:1.12})
       if((phase>=2||hard)&&Math.floor(r.time/4)%3!==0){
@@ -135,12 +135,12 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   r.spawn-=dt
   if(r.spawn<=0){
     const progress=Math.min(1,r.time/180)
-    r.spawn=(.55-progress*.26)*(hard?.85:1)
+    r.spawn=(.55-progress*.26)*(hard?.93:1)
     const a=random(r)*Math.PI*2
     const n=r.time<15?2:phase<1?3:4
     for(let j=0;j<n&&r.mobs.length<126;j++){
       const u=random(r)
-      const id=r.time<12?0:u<.08&&r.time>37?3:u<.22?2:u<.47?1:0
+      const id=r.time<12?0:u<.124&&r.time>24?3:u<.22?2:u<.47?1:0
       spawn(r,a+j*.21,8.7+random(r)*1.2,id,false)
     }
   }
@@ -172,7 +172,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
     r.shots.push({x:p.x,y:p.y,dx:Math.cos(a)*spd,dy:Math.sin(a)*spd,life:kind<0?3:1.1,kind,hit})
   }
   for(let i=0;i<l.length;i++)r.clocks[i]-=dt*(i===11?1:fast)
-  if(l[11]&&r.clocks[11]<=0){r.clocks[11]=10;r.hp=Math.min(r.max,r.hp+l[11]*4)}
+  if(l[11]&&r.clocks[11]<=0){r.clocks[11]=10;r.hp=Math.min(r.max,r.hp+l[11]*3)}
   if(near.length&&distance(r,near[0])<6.45&&r.clocks[0]<=0){
     r.clocks[0]=.47-l[0]*.058
     const k=evolved(r,0)
@@ -209,7 +209,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
     let v=m.spd*(m.frost>0?.42:1)
     if(m.boss||m.id===3){
       if(m.cool<=0){
-        m.cool=m.boss?3.55-r.boss*.46:5.5
+        m.cool=m.boss?3.0-r.boss*.46:4
         m.wind=m.boss?.72:.92
         m.dx=Math.cos(a);m.dy=Math.sin(a)
       }
@@ -217,11 +217,11 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
         v=0;m.wind-=dt
         if(m.wind<=0){
           if(m.boss){
-            const count=8+r.boss*3
+            const count=8+r.boss*4
             const aim=Math.atan2(m.dy,m.dx)
             for(let j=0;j<count;j++){
               if(j%6===3)continue
-              fire(m,aim+j*2*Math.PI/count,4.1+r.boss*.44,-1,15)
+              fire(m,aim+j*2*Math.PI/count,4.5+r.boss*.65,-1,15)
             }
           }
           else fire(m,Math.atan2(m.dy,m.dx),5,-1,8)
@@ -236,7 +236,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   }
   function damage(hit:number){
     if(r.guard>0)return
-    r.hp-=Math.ceil(hit*(1-.12*l[10])*(hard?1.28:1))
+    r.hp-=Math.ceil(hit*(1-.12*l[10])*(hard?1.14:1))
     r.guard=.5;r.hurt=.29;r.streak=0;r.chain=0
     play("hit")
   }
@@ -263,7 +263,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   const before=r.kills
   r.mobs=r.mobs.filter(m=>{
     if(m.hp>0){
-      // Boss charges and swarm contact share the same invulnerability window.
+      // Enemy shots and contact share the same invulnerability window.
       if(dist2(r,m)<(m.size+.23)**2)damage(m.boss?22:12+phase*2)
       return true
     }
@@ -272,7 +272,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
     burst(m,0,m.size*2)
     if(m.boss){
       if(m.id===5)r.won=true
-      r.xp+=needed(r);r.hp=Math.min(r.max,r.hp+8)
+      r.xp+=needed(r);r.hp=Math.min(r.max,r.hp+4)
       play("merge")
     }
     r.drops.push({x:m.x,y:m.y,value:m.id===2?2:1})

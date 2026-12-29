@@ -168,14 +168,14 @@ export function Survival({initial,save,finish,sound,reduced,menu,muted,toggle}:T
           <button aria-label={muted?"音をオンにする":"音を消す"} onClick={toggle}>{muted?<VolumeX/>:<Volume2/>}</button></div>
           <p>{clock(time)}　{status.kills.toLocaleString()}体撃破　{status.score.toLocaleString()}点</p>
           <div className={c.manual}>
-            <p><b>移動</b>ドラッグか矢印キー。攻撃は自動。</p>
-            <p><b>回避</b>赤い円から出よう。ダッシュ中は無敵。</p>
-            <p><b>必殺</b>敵を倒してゲージを満たすと、宝石を集めて連射するよ。</p>
+            <p><b>操作</b>ドラッグか矢印キーで移動。スペースキーでもダッシュ。</p>
+            <p><b>回避</b>赤い円を避けよう。ダッシュ中は無敵。</p>
+            <p><b>フィーバー</b>撃破でゲージがたまり、満タンで宝石を集めて連射！</p>
           </div>
           <div className={c.gear}>
             {pairs.map((p,i)=>status.skills[i]>0&&<div key={p}>
               <Icon n={skills[i][1]}/><b>{evolved(r,i)?evolutions[i]:skills[i][0]+" Lv."+status.skills[i]}</b>
-              <small>{evolved(r,i)?"進化済み":status.skills[i]<3?"Lv.3で進化準備":skills[p][0]+"で進化"}</small>
+              <small>{evolved(r,i)?"進化済み":status.skills[i]<3?(status.skills[p]?"Lv.3で進化":"Lv.3 と "+skills[p][0]):skills[p][0]+"で進化"}</small>
             </div>)}
             <aside>{status.skills.map((lv,i)=>i>=5&&lv>0&&<span key={i} title={skills[i][0]}><Icon n={skills[i][1]}/>{lv}</span>)}</aside>
           </div>
