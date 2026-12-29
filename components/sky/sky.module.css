@@ -18,8 +18,8 @@
   touch-action: none;
 }
 .sky, .canvas { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
-.sky { background-size: cover; background-position: center center; height: 64%; mask-image: linear-gradient(black 80%,transparent); }
-.stage[data-phase="running"] .sky, .stage[data-phase="paused"] .sky { height: 38%; }
+.sky { background-size: cover; background-position: center center; height: 100%; }
+.stage[data-phase="running"] .sky, .stage[data-phase="paused"] .sky { height: 45%; mask-image: linear-gradient(black 76%,transparent); }
 .stage button { cursor: pointer; touch-action: manipulation; display: inline-flex; justify-content: center; align-items: center; gap: 6px; transition: scale .18s; }
 .stage button:focus-visible { outline: 4px solid #27176d; outline-offset: 3px; }
 .stage button:active { scale: .95; }

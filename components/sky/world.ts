@@ -1,5 +1,6 @@
 import * as T from "three"
 import { laneWidth, SkyRace } from "@/lib/sky-race"
+import { rider } from "./rider"
 import { group, models } from "./models"
 
 const tau = Math.PI * 2
@@ -8,7 +9,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" })
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(48, 1, .15, 135)
-  const { ball, mesh, star, storm, kitten, heartGeo, paint } = models()
+  const { ball, mesh, star, storm, heartGeo, paint } = models()
   const { fog, road, length } = race.track
   scene.fog = new T.Fog(fog, 27, 82)
   const light = new T.DirectionalLight(0xfff0d6, 2.05)
@@ -17,7 +18,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   rim.position.set(4, 5, -7)
   scene.add(new T.HemisphereLight(0xfffafa,0xe2c4e4,1.72),light,rim)
   const player = group(scene)
-  const pose = kitten(player,pilot)
+  const pose = rider(player,pilot,race.course)
   const shadow = new T.Mesh(new T.CircleGeometry(1,32), new T.MeshBasicMaterial({color:"#673566",transparent:true,opacity:.21,depthWrite:false}))
   shadow.rotation.x = -Math.PI / 2
   scene.add(shadow)
@@ -115,7 +116,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       camera.position.set(0,1.34,10.48)
       camera.rotation.set(.045,0,0)
       const wide = height <= 570 && aspect > 1
-      camera.setViewOffset(aspect*height,height,wide?aspect*height*.24:0,height*(wide?-.05:menu?.085:.135),aspect*height,height)
+      camera.setViewOffset(aspect*height,height,wide?aspect*height*.24:0,height*(wide ? -.05 : menu ? .085 : .128),aspect*height,height)
     } else {
       camera.clearViewOffset()
       camera.fov = (portrait ? 62 : 49) + (boost && !reduced ? 5 : 0)
@@ -126,9 +127,10 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     camera.updateProjectionMatrix()
     player.scale.setScalar(statue ? Math.min(1,aspect*1.87,height < 640 ? .80 : 1) : portrait ? .65 : .62)
     player.position.set(lane,(statue ? .12 : .21)+jump + Math.sin(motion*3.8)*.06,0)
-    player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? .17 + Math.sin(motion*1.4)*.18 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
+    player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? -.13 + Math.sin(motion*1.4)*.15 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
     player.visible = !race.shield || reduced || statue || Math.sin(time*25) > -.35
     pose(motion, bank, boost)
+    track.visible = shadow.visible = orbs.visible = blocks.visible = twinkles.visible = !statue
     shadow.position.set(lane,.019,0)
     shadow.scale.set(statue ? 1.38 : .86,statue ? .64 : .4,1)
     shadow.material.opacity = .2-jump*.056
