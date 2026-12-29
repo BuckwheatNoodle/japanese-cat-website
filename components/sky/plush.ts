@@ -150,14 +150,14 @@ export function eyeMaterial(color:string) {
         vec3 c=mix(vec3(.16,.055,.085),iris*(1.2+rays),(1.-smoothstep(-.86,.4,q.y)));
         c=mix(c,vec3(1.,.85,.44),.45*circle(uv-vec2(0.,-.81),.22));
         c=mix(c,vec3(.105,.044,.083),smoothstep(.83,.94,r));
-        c=mix(c,vec3(.075,.037,.082),circle(uv-vec2(0.,.075),.66));
+        c=mix(c,vec3(.075,.037,.082),circle(uv-vec2(0.,.06),.71));
         c+=vec3(.29,.24,.34)*smoothstep(.05,.83,uv.y);
         float fresnel=pow(1.-max(dot(normalize(n),normalize(v)),0.),3.);
         c+=vec3(.52,.30,.25)*fresnel;
         vec2 glint=uv+normalize(v).xy*.28;
         c+=vec3(.18,.2,.26)*circle(glint-vec2(-.24,.52),.46);
-        c+=vec3(1.1)*circle(glint-vec2(-.27,.37),.206);
-        c+=vec3(.94,.99,1.)*circle(glint-vec2(.29,-.19),.087);
+        c+=vec3(1.1)*circle(glint-vec2(-.27,.37),.18);
+        c+=vec3(.94,.99,1.)*circle(glint-vec2(.29,-.19),.073);
         c+=vec3(.92,.67,.48)*circle(glint-vec2(-.45,-.61),.053);
         gl_FragColor=vec4(c,1.);
       }`

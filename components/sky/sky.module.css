@@ -81,9 +81,16 @@
 .stage progress::-webkit-progress-bar { background: #e5d9ed; }
 .stage progress::-webkit-progress-value { background: #14bfa3; }
 .chain,.message { position: absolute; top: calc(var(--edge) + 58px); left: 50%; transform: translateX(-50%); white-space:nowrap; font-size:.87rem; pointer-events:none; }
-.chain[data-boost=true] { background: #623692; color:white; }
+.chain[data-boost=true] {
+  color:white; background:linear-gradient(130deg,#7332b4,#492089);
+  border-color:#ffed88; box-shadow:0 2px #a25020,0 0 0 2px #ffbb32,0 0 16px 4px #fff28dcc;
+}
+.chain[data-boost=true] svg { color:#ffed77; }
+.chain[data-boost=true] span { color:#ffef8a; min-width:2em; font-variant-numeric:tabular-nums; }
 .chain progress { width:60px; margin:0; }
-.chain progress::-webkit-progress-value { background:#ffdc41; }
+.chain progress::-webkit-progress-value { background:linear-gradient(90deg,#ff9f37,#fff774); }
+.chain progress::-moz-progress-bar { background:#ffdc41; }
+.chain progress::-webkit-progress-bar { background:#342164; }
 .message { top:auto; bottom:calc(var(--floor) + 89px); }
 .message:empty { display:none; }
 .controls { bottom:var(--floor); left: 50%; transform:translateX(-50%); width:min(90%,460px); gap:14px; }
@@ -114,6 +121,7 @@
   .chain { top:var(--edge); left:77px; transform:none; font-size:.73rem; gap:3px; }
   .chain svg { width:13px; }
   .chain progress { width:32px; }
+  .chain[data-boost=true] { padding-inline:6px; }
   .meter span { gap:0; }
   .meter svg { width:14px; }
   .meter strong { font-size:.8rem; }

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { SkyRace, skies, type Effect } from "../lib/sky-race"
+import { SkyRace, skies, turboTime, type Effect } from "../lib/sky-race"
 
 test("全コースで星の道とジャンプでゴールできる", () => {
   for (const [i,sky] of skies.entries()) {
@@ -39,6 +39,31 @@ test("コースの端・二段ジャンプ・ポーズとゲームオーバー",
   r.advance(55)
   expect(r.status).toBe("lost")
   expect(r.lives).toBe(0)
+})
+
+test("星7個で無敵になり、一時停止を除く4秒後に解除される", () => {
+  const cues:Effect[]=[]
+  const game=new SkyRace(0,cue=>cues.push(cue))
+  game.status="running"
+  while(game.distance<28 && game.status==="running") game.advance(1/60)
+  game.act("right")
+  while(game.distance<48 && game.status==="running") game.advance(1/60)
+  expect(game.chain).toBe(6)
+  expect(game.turbo).toBe(0)
+  game.act("left")
+  while(game.distance<56 && game.status==="running") game.advance(1/60)
+  expect(game.turbo).toBeGreaterThan(turboTime-.02)
+  const left=game.turbo
+  game.status="paused"
+  game.advance(5)
+  expect(game.turbo).toBe(left)
+  game.status="running"
+  game.advance(turboTime-.04)
+  expect(game.turbo).toBeGreaterThan(0)
+  expect(game.lives).toBe(3)
+  expect(cues.filter(c=>c==="turbo")).toHaveLength(1)
+  game.advance(.05)
+  expect(game.turbo).toBe(0)
 })
 
 test.use({launchOptions:{args:["--enable-unsafe-swiftshader"]}})

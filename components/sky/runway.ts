@@ -80,7 +80,12 @@ export function runway(scene:T.Scene, course:number) {
         c*=1.-.19*exp(-abs(a-3.8)*5.);
         vec2 q=vec2((x-shade.x)*.97,z*1.3);
         c=mix(c,vec3(.34,.12,.39),(.37-.085*shade.y)*exp(-dot(q,q)*1.67));
-        c+=turbo*.28*vec3(.55,.98,1.)*smoothstep(.5,1.,t);
+        if(turbo>.5) {
+          float line=abs(a-3.62);
+          c=mix(c,vec3(1.,.67,.09),.76*exp(-line*3.2));
+          c+=vec3(.9,.8,.42)*exp(-line*13.);
+          c+=.34*vec3(.55,.98,1.)*smoothstep(.57,1.,t);
+        }
         c=mix(c,mist,smoothstep(29.,78.,view.z));
         gl_FragColor=vec4(c,1.);
       }`
@@ -121,7 +126,9 @@ export function wake(scene:T.Scene) {
         float shine=pow(max(0.,cos(42.*v.x+sin(v.y*5.+time*4.))),16.);
         float edge=sin(v.x*3.14159);
         float a=smoothstep(0.,.11,edge)*smoothstep(.01,.84,v.y);
-        gl_FragColor=vec4(rgb+.15*shine+power*.17,a*.94);
+        vec3 gold=mix(vec3(1.,.57,.08),vec3(1.,1.,.73),shine);
+        rgb=mix(rgb,gold,power*(1.-smoothstep(.22,.42,edge)));
+        gl_FragColor=vec4(rgb+.15*shine+power*.12,a*.94);
       }`
   })
   const ribbon=new T.Mesh(geo,mat)

@@ -175,8 +175,8 @@ export function rider(root:T.Group,id:number,course:number) {
       c.lerp(stripe,Math.max(cheek,forehead,side,back)*(id===1?.45:.91))
     }
     if(z>.2) {
-      c.lerp(blush,.85*Math.exp(-((x-.625)**2*39+(y+.236)**2*75)))
-      c.multiplyScalar(1-.26*Math.exp(-((x-.398)**2*21+(y-.02)**2*10)))
+      c.lerp(blush,.82*Math.exp(-((x-.57)**2*49+(y+.228)**2*88)))
+      c.multiplyScalar(1-.18*Math.exp(-((x-.382)**2*42+(y+.013)**2*27)))
     }
     c.multiplyScalar(1-.11*smoothstep(-y,.54,.96))
   }
@@ -199,13 +199,15 @@ export function rider(root:T.Group,id:number,course:number) {
       v.z=v.z*(1-.46*p.y)-.45*smoothstep(p.z,.33,1)*smoothstep(p.y,-.62,-.1)
       v.y+=.14*(1-p.y*p.y)
     })
-    const socket=mount(head,d*.439,.004,.802)
+    const socket=mount(head,d*.417,-.021,.796)
+    // Size the whole eye together, leaving the inner group free to blink.
+    socket.scale.set(.69,.635,.55)
     socket.rotation.y=d*.34
     const lids=mount(socket)
     blink.push(lids)
     oval(lids,velvet,0,.015,.005,.249,.271,.108)
-    oval(lids,white,0,-.005,.019,.237,.258,.125)
-    oval(lids,eye,-d*.022,.006,.072,.215,.24,.134)
+    oval(lids,white,0,-.005,.017,.228,.24,.113)
+    oval(lids,eye,-d*.013,.004,.058,.217,.23,.136)
     coat(head,milk,d*.137,-.235,.835,.211,.133,.102,460,.06,(u,c)=>c.multiplyScalar(.99+.07*u.y))
     for(let j=0;j<3;j++) {
       const y=-.228-j*.069

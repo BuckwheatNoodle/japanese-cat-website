@@ -246,7 +246,7 @@ export function SkyDash({ onBack, onHome }: Props) {
       </div>
     </> : active ? <>
       <div className={css.chain} data-boost={hud.turbo>0}>
-        {hud.turbo>0 ? <><Zap size={18} fill="#ffcf34"/> 無敵ダッシュ！<progress aria-label="無敵の残り時間" max={turboTime} value={hud.turbo}/></> :
+        {hud.turbo>0 ? <><Zap size={18} fill="#fff049" aria-hidden="true"/> 無敵ダッシュ！<progress aria-label="無敵の残り時間" max={turboTime} value={hud.turbo}/><span>{Math.ceil(hud.turbo)}秒</span></> :
           <>{Array.from({length:7},(_,i)=><Star key={i} size={17} fill={i<hud.chain?"#ffcb38":"#fff"} color={i<hud.chain?"#cb7415":"#b6b3cf"}/>)}</>}
       </div>
       <p className={css.message} role="status">{note || (hud.meters<46?"左右で移動、雲はジャンプ！":hud.meters>skies[course].length-65?"ゴールまであと少し！":"")}</p>
