@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test"
+import { createInitialAppState, reduceProgression } from "../lib/progression"
+import { getCatGestures } from "../lib/cat-club-content"
 import { deal, destination, postcards, tripId } from "../lib/postcards"
 
 test("6枚の旅先を巡り、すべてのピースが動いて始まる", () => {
@@ -11,6 +13,23 @@ test("6枚の旅先を巡り、すべてのピースが動いて始まる", () =
       expect(shuffled.sort((a, b) => a - b)).toEqual(Array.from({length: side * side}, (_, i) => i))
     }
   }
+})
+
+test("絵はがきごとに最高ピース数を記録し、猫クラブでは1種類と数える", () => {
+  let state = createInitialAppState()
+  const complete = (gameId: string, score: number) => {
+    state = reduceProgression(state, {
+      type: "game.completed", gameId, score, won: true, occurredAt: new Date().toISOString(),
+      eventId: "trip-test-" + state.stats.gamesPlayed,
+    })
+  }
+  const unlocked = () => getCatGestures(state).find((gesture) => gesture.id === "zoomies")?.unlocked
+  for (const item of postcards) complete(tripId(item), 16)
+  complete(tripId(postcards[0]), 4)
+  expect(Object.values(state.stats.gameHighScores)).toEqual([16, 16, 16, 16, 16, 16])
+  expect(unlocked()).toBe(false)
+  complete("soda", 9)
+  expect(unlocked()).toBe(true)
 })
 
 test("絵はがきを完成し、保存して手紙を読み返す", async ({ page }) => {

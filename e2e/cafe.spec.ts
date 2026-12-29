@@ -17,6 +17,8 @@ test("三匹のあいさつと音量設定", async ({ page }) => {
   await page.getByRole("button", { name: /三匹のソーダ屋さん/ }).click()
   await expect(sounds).toHaveAttribute("src", /cafe-fizz\.wav/)
   await expect.poll(() => sounds.evaluate((node: HTMLAudioElement) => node.currentTime)).toBeGreaterThan(0)
+  await page.getByTestId("tab-home").click()
+  await expect(page.getByText(/三匹ともごきげん！/)).toBeVisible()
 })
 
 test("画面幅を変えても表紙とアイコンが収まる", async ({ page }) => {

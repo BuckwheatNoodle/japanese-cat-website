@@ -73,16 +73,19 @@ export function PostcardGame() {
           </div>
         </div>
         <div className={css.album}>
-          {postcards.map((item) => {
+          {[today, ...postcards.filter((item) => item !== today)].map((item) => {
             const best = scores[tripId(item)]
             return (
               <div className={css.print} key={item.id}>
                 <button type="button" data-cue="soft" ref={card === item ? lastCard : undefined}
                   aria-label={item.title + "で遊ぶ、" + side * side + "ピース"} onClick={() => open(item, "play")}>
-                  <Image src={assetPath(postcardArt(item))} width={320} height={320} alt={item.scene} />
-                  {item === today && <small><Star size={13} fill="currentColor" aria-hidden="true" />今日の旅</small>}
+                  <span className={css.cover}>
+                    <Image src={assetPath(postcardArt(item))} width={320} height={320} alt={item.scene} />
+                    {!!best && <small className={css.badge}><Check size={13} aria-hidden="true" />{best}ピース</small>}
+                    {item === today && <small><Star size={13} fill="currentColor" aria-hidden="true" />今日の旅</small>}
+                  </span>
                   <strong>{item.title}</strong>
-                  {!best && <span><Puzzle size={14} aria-hidden="true" />遊ぶ</span>}
+                  <span><Puzzle size={14} aria-hidden="true" />{best ? "もう一度遊ぶ" : "遊ぶ"}</span>
                 </button>
                 {!!best && <button type="button" className={css.read} aria-label={item.title + "の手紙を読む、最高" + best + "ピース"}
                   onClick={() => open(item, "letter")} data-cue="soft"><Mail size={15} aria-hidden="true" />手紙を読む</button>}
@@ -157,6 +160,10 @@ function Board({ card, side, finish }: { card: Postcard; side: Side; finish: (mo
         })}
       </div>
       <div className={css.instructions}>
+        <div className={css.reference} aria-hidden="true">
+          <Image src={src} width={208} height={208} alt="" />
+          <span>完成図</span>
+        </div>
         <div className={css.status}><span><Check size={17} aria-hidden="true" />{matched} / {pieces.length} 枚</span><span>{moves} 手</span></div>
         <p role="status">{error ? "絵を読み込めませんでした。一覧からもう一度開いてね。" : preview ? "お手本を見ているよ。" : message}</p>
         <div className={css.tools}>

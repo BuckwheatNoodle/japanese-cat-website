@@ -43,15 +43,17 @@
 .setup { margin-bottom: 16px; font-weight: 700; font-size: .92rem; }
 .setup [aria-pressed="true"], .tools [aria-pressed="true"], .letter button:first-of-type { color: white; background: var(--green); border-color: var(--green); }
 .album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.print { display: grid; border-radius: 16px; background: white; padding: 7px; box-shadow: 0 2px 2px #623a2110, 0 6px 16px #66462b17; animation: arrive .33s ease-out backwards; transition: transform .22s; }
+.print { display: grid; align-content: start; border-radius: 16px; background: white; padding: 7px; box-shadow: 0 2px 2px #623a2110, 0 6px 16px #66462b17; animation: arrive .33s ease-out backwards; transition: transform .22s; }
 .print:nth-child(3n+2) { animation-delay: .07s; }
 .print:nth-child(3n) { animation-delay: .14s; }
-.print > button:first-child { position: relative; display: grid; justify-items: center; gap: 7px; border-radius: 12px; }
+.print > button:first-child { align-content: start; position: relative; display: grid; justify-items: center; gap: 7px; border-radius: 12px; }
+.cover { position: relative; width: 100%; }
 .print img { width: 100%; border-radius: 12px; }
 .print small { position: absolute; left: 6px; top: 6px; background: #fffce9; border-radius: 16px; padding: 4px 9px; box-shadow: 0 2px 8px #482b193d; font-size: .76rem; }
 .print strong { font-size: 1.13rem; }
-.print span, .read { color: var(--green); display: flex; gap: 5px; align-items: center; justify-content: center; font-size: .88rem; min-height: 38px; border-radius: 10px; background: #e4f6ed; width: 100%; }
-.read { margin-top: 7px; color: var(--red); background: #ffebe7; }
+.print button > span:last-child, .read { color: var(--green); display: flex; gap: 5px; align-items: center; justify-content: center; font-size: .88rem; min-height: 38px; border-radius: 10px; background: #e4f6ed; width: 100%; }
+.print .badge { top: auto; left: auto; right: 6px; bottom: 6px; color: white; background: var(--green); }
+.read { margin-top: 7px; min-height: 44px; color: var(--red); background: #ffebe7; }
 .play { display: grid; grid-template-columns: 53fr 47fr; align-items: center; gap: 4%; padding-top: 6px; }
 .picture, .board { display: block; width: 100%; aspect-ratio: 1; position: relative; border-radius: 16px; background: #f4dcc8; box-shadow: 0 0 0 6px white, 0 7px 22px #52301529; }
 .board { overflow: hidden; isolation: isolate; }
@@ -62,6 +64,9 @@
 .board button[aria-disabled="true"] { cursor: default; }
 .board button svg { position: absolute; right: 5%; bottom: 5%; background: var(--green); color: white; border: 2px solid white; border-radius: 50%; padding: 2px; animation: arrive .35s both; }
 .status { font-weight: 800; color: var(--green); border-bottom: 2px dotted #be9578; padding-block: 10px; }
+.reference { position: relative; margin: 0 auto 14px; width: 51%; padding: 7px; border-radius: 9px; background: white; box-shadow: 0 4px 14px #804a2030; transform: rotate(3deg); }
+.reference img { border-radius: 5px; }
+.reference span { position: absolute; bottom: 12px; left: 12px; padding: 3px 8px; background: #fffbe9; font-size: .75rem; border-radius: 12px; font-weight: 700; }
 .instructions p { padding: 22px 0; font-weight: 700; }
 .tools button { flex: 1; padding-inline: 4px; }
 .picture, .note { animation: arrive .46s ease-out both; }
@@ -79,19 +84,23 @@
   .head { padding-block: 12px; }
   .head p { font-size: .76rem; }
   .count, .head button { padding-inline: 9px; font-size: .8rem; }
-  .setup { display: grid; gap: 10px; font-size: .83rem; }
+  .reference { display: none; }
+  .setup { display: grid; justify-content: stretch; gap: 10px; font-size: .83rem; }
   .setup button { flex: 1; padding-inline: 0; font-size: .82rem; }
   .album { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .print { padding: 5px; }
   .print strong { font-size: .91rem; }
   .print small { font-size: .66rem; gap: 3px; padding: 3px 6px; }
-  .print span, .read { font-size: .78rem; }
+  .print button > span:last-child, .read { font-size: .78rem; }
   .play { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-inline: 3px; }
   .instructions p { font-size: .88rem; padding: 10px 0; }
   .status { font-size: .9rem; padding: 6px 0; }
   .letter { gap: 6px; margin-top: 5px; }
   .note { font-size: clamp(.78rem, 3.6vw, 1rem); margin-bottom: 6px; }
   .picture { max-width: 38svh; justify-self: center; }
+}
+@media (max-width: 760px) and (max-height: 730px) {
+  .picture { max-width: 33svh; }
 }
 @media (max-width: 360px) {
   .album { gap: 9px; }

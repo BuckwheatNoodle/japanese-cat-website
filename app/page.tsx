@@ -48,6 +48,7 @@ function MiyukiCatApp() {
     claim,
   } = useProgression()
   const [activeView, setActiveView] = useState<ViewId>("home")
+  const [pets, setPets] = useState([0, 0, 0])
   const [lastActivity, setLastActivity] = useState<ActivityTab | null>(null)
   const [recommendation, setRecommendation] = useState<ActivityTab>(ACTIVITY_TABS[0])
   const reducedMotionRef = useRef(state.settings.reducedMotion)
@@ -162,6 +163,8 @@ function MiyukiCatApp() {
         {activeView === "home" && (
           <div data-testid="home-content" className="screen-enter">
             <Hero
+              pets={pets}
+              onPet={(index) => setPets((current) => current.map((n, i) => n + Number(i === index)))}
               onNavigate={changeView}
               onOpenClub={() => changeView("club")}
               onOpenSoda={() => changeView("soda")}

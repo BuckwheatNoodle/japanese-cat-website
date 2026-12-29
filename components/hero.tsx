@@ -12,6 +12,8 @@ import { destination, postcardArt, postcards, tripId } from "@/lib/postcards"
 import { assetPath } from "@/lib/utils"
 
 type HeroProps = {
+  pets: number[]
+  onPet: (index: number) => void
   onNavigate: (tab: TabId) => void
   visitedTabs: ActivityTab[]
   lastActivity: ActivityTab | null
@@ -34,9 +36,8 @@ const activities = [
   { id: "diary", label: "日記", short: "日記" },
 ] as const
 
-export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda, onOpenTrip }: HeroProps) {
+export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda, onOpenTrip }: HeroProps) {
   const { state, dailyMissions } = useProgression()
-  const [pets, setPets] = useState([0, 0, 0])
   const [speaking, setSpeaking] = useState<number | null>(null)
   const greeted = pets.filter(Boolean).length
 
@@ -64,7 +65,7 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, on
               aria-label={cat.name + "をなでる"}
               onClick={() => {
                 setSpeaking(index)
-                setPets((current) => current.map((n, i) => n + Number(i === index)))
+                onPet(index)
               }}>
               <span data-loved={pets[index] > 0}>
                 <Heart aria-hidden="true" fill={pets[index] ? "currentColor" : "none"} />
