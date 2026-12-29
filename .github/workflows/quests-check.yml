@@ -1,0 +1,50 @@
+name: Check Cat Quests
+on:
+  push:
+    branches: [codex/moonrush]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - run: npm ci --legacy-peer-deps
+      - run: npm run check
+      - run: npm run build
+        id: buildcheck
+      - run: npx playwright install --only-shell chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+      - name: Render in new browsers on localhost
+        timeout-minutes: 7
+        run: |
+          node scripts/serve-static.mjs --port 3030 &
+          sleep 2
+          node scripts/check-quests.mjs
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: ${{ !cancelled() && steps.buildcheck.outcome == 'success' }}
+        with:
+          path: review-target
+      - name: Save quests review images
+        if: ${{ !cancelled() && steps.buildcheck.outcome == 'success' }}
+        working-directory: review-target
+        run: |
+          mkdir -p docs/moon-review
+          cp ../docs/moon-review/*.jpg docs/moon-review/
+          git add -- docs/moon-review/*.jpg
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "サバイバーのスマホとPCの表示確認"
+            git push origin HEAD:refs/heads/codex/moonrush
+          fi
+      - name: Playwright tests
+        if: ${{ !cancelled() && steps.buildcheck.outcome == 'success' }}
+        run: |
+          npm run preview &
+          sleep 2
+          npx playwright test --grep-invert 'スクリーンショット' --workers=2 --reporter=list

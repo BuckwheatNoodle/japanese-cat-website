@@ -1,6 +1,6 @@
 import { test,expect } from "@playwright/test"
 import { createTactic, buy, battle, bag, roll, settle, nextShop, formation, card, bonds } from "../components/quests/rules"
-import { makeNight, stepNight, dash, upgrade, evolved } from "../components/quests/night"
+import { restoreNight, costForFever, makeNight, stepNight, dash, upgrade, evolved } from "../components/quests/night"
 
 const start={seed:548,mode:"daily" as const,hero:0}
 test("連携は上下左右のみ。売り切れや所持金不足で二重購入しない",()=>{
@@ -84,17 +84,35 @@ test("ダッシュの連打防止、強化中の時間停止、進化、放置�
   }
   expect(n.dead).toBe(true)
 })
+test("フィーバーで敵弾を消して宝石を回収。中断再開後も残り時間を維持",()=>{
+  const n=makeNight(start)
+  n.charge=costForFever(n)-1
+  n.mobs[0].hp=0
+  n.drops.push({x:10,y:0,value:1})
+  n.shots.push({x:6,y:1,dx:-3,dy:0,hit:12,kind:-1,life:2})
+  stepNight(n,.02,0,0,()=>{})
+  expect(n.bursts).toBe(1)
+  expect(n.shots.every(s=>s.kind>=0)).toBe(true)
+  expect(n.drops[0].x).toBeLessThan(10)
+  const copy=restoreNight(JSON.parse(JSON.stringify(n)))
+  expect(copy.fever).toBe(n.fever)
+  copy.choices=[1,2,3]
+  stepNight(copy,.02,0,0,()=>{})
+  expect(copy.fever).toBe(n.fever)
+})
 test("夜明けまで生き残り3体のボスを倒せる",()=>{
   const n=makeNight(start)
   for(let i=0;i<15000&&!n.dead&&!n.won;i++){
     const x=Math.cos(n.time*.94),y=Math.sin(n.time*.94)
-    if(n.mobs.some(m=>Math.hypot(m.x-n.x,m.y-n.y)<1.5))dash(n,x,y)
+    const blast=n.warnings.some(w=>w.t<.18&&Math.hypot(n.x-w.x,n.y-w.y)<2)
+    if(blast||(!n.warnings.length&&n.mobs.some(m=>Math.hypot(m.x-n.x,m.y-n.y)<1.1)))dash(n,x,y)
     if(n.choices.length)upgrade(n,[1,6,5,0,2,7,11,9,10].find(id=>n.choices.includes(id))??n.choices[0])
     stepNight(n,1/50,x,y,()=>{})
   }
   expect(n.won).toBe(true)
   expect(n.boss).toBe(3)
-  expect(n.kills).toBeGreaterThan(200)
+  expect(n.kills).toBeGreaterThan(1000)
+  expect(n.bursts).toBeGreaterThan(5)
 })
 
 test("賞金首は強化された一戦で、勝つと追加の宝を得る",()=>{
