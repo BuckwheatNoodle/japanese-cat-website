@@ -152,6 +152,9 @@ export function SkyDash({ onBack, onHome }: Props) {
   function mode(status: "ready" | "running" | "paused") {
     const r = race.current
     if (!r) return
+    spin.current.held = false
+    spin.current.yaw = 0
+    drag.current = null
     audio.unlock()
     if (status === "running" && r.status !== "paused") {
       previousBest.current = best

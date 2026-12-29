@@ -12,7 +12,7 @@ function mount(parent:T.Object3D,x=0,y=0,z=0) {
 }
 
 // Rounded star pillow. Each concentric ring is a cross-section of the dome.
-export function pillow() {
+export function pillow(rings=24,rounding=7) {
   const corners = Array.from({length:10},(_,i)=>{
     const a = -i*Math.PI/5
     return new T.Vector2(Math.sin(a),Math.cos(a)).multiplyScalar(i%2 ? .564 : 1.17)
@@ -26,11 +26,11 @@ export function pillow() {
     else path.lineTo(a.x,a.y)
     path.quadraticCurveTo(p.x,p.y,b.x,b.y)
   })
-  const points = path.getPoints(7)
+  const points = path.getPoints(rounding)
   const pos:number[] = [], indices:number[]=[]
   const n=points.length
-  for(let j=0;j<=24;j++) {
-    const theta=Math.PI*j/24
+  for(let j=0;j<=rings;j++) {
+    const theta=Math.PI*j/rings
     points.forEach((p,i)=>{
       const scale=Math.sin(theta)
       pos.push(p.x*scale,p.y*scale,-.38*Math.cos(theta)*(.84+.16*p.length()))
@@ -145,12 +145,12 @@ export function rider(root:T.Group,id:number,course:number) {
   oval(knot,fabric,0,0,0,.198,.152,.164)
   const silk: T.Mesh[]=[]
   for(let j=0;j<2;j++) {
-    const ribbon = new T.PlaneGeometry(1,1,28,2)
+    const ribbon = new T.PlaneGeometry(1,1,28,6)
     const edge=ribbon.getAttribute("position")
     for(let i=0;i<edge.count;i++){
       const t=edge.getX(i)+.5, v=edge.getY(i)
       const u = t*(j===0?1.24:.99) - .15*t**8*(.5-Math.abs(v))
-      edge.setXYZ(i,-u*.89,.055 + Math.sin(u*5.7)*.113+u*(j===0?.28:-.12)+v*(.24+.044*t),-u*(j===0?.73:1.08)+v*.12)
+      edge.setXYZ(i,-u*.89,.055 + Math.sin(u*5.7)*.113+u*(j===0?.28:-.12)+v*(.24+.044*t),-u*(j===0?.73:1.08)+v*.12+.052*Math.cos(v*5.2)-.105*Math.sin(u*5.3))
     }
     ribbon.computeVertexNormals()
     const mat=fabric.clone()
@@ -171,7 +171,7 @@ export function rider(root:T.Group,id:number,course:number) {
       const forehead=(1-smoothstep(brow,.016,.063))*smoothstep(h,.34+x*.69,.52+x*.62)
       const cheek=(1-smoothstep(Math.abs(y-.1-.11*z),.017,.071))*smoothstep(x,.72,.97)
       const side=(1-smoothstep(Math.abs(y+.13-.14*z),.005,.06))*smoothstep(x,.81,.99)
-      const back=(1-smoothstep(Math.abs(y+.12-.23*x),.018,.088))*smoothstep(-z,.21,.9)
+      const back=(1-smoothstep(Math.abs(y+.09-.28*x*x),.03,.13))*smoothstep(-z,.18,.62)*smoothstep(x,.25,.72)
       c.lerp(stripe,Math.max(cheek,forehead,side,back)*(id===1?.45:.91))
     }
     if(z>.2) {
@@ -222,14 +222,22 @@ export function rider(root:T.Group,id:number,course:number) {
   oval(head,enamel("#ff7a87",.23),0,-.433,.853,.077,.046,.01)
   oval(head,enamel("#f37077",.55),0,-.153,.942,.085,.051,.047)
   if(id===2) {
-    const bow=mount(head,.717,.546,.51)
+    const bow=mount(head,.855,.797,.067)
     bow.rotation.z=-.31
     for(const d of [-1,1]){
-      const loop=oval(bow,fabric,d*.167,0,0,.185,.151,.095)
+      const loop=oval(bow,fabric,d*.167,0,0,.185,.151,.154)
       loop.rotation.z=d*.36
-      oval(bow,enamel("#cc396c",.22),d*.133,.001,.078,.079,.036,.014).rotation.z=d*.33
+      oval(bow,enamel("#cc396c",.22),d*.133,.001,.134,.079,.036,.014).rotation.z=d*.33
     }
     oval(bow,gold,0,0,.104,.089)
+    oval(bow,gold,0,0,-.102,.089)
+  }
+  if(id===1){
+    for(const d of [-1,1]){
+      const pin=item(head,pillow(12,4),gold,-.731,.643,.255*d)
+      pin.scale.setScalar(.166)
+      pin.rotation.set(.04,-.42*d,.29)
+    }
   }
   return (time:number,bank:number,happy:boolean) => {
     head.rotation.set(-.021+.033*Math.cos(time*1.8),bank*.26+.085*Math.sin(time*1.33),.078*Math.cos(time*1.84)-bank*.12)

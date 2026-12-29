@@ -153,12 +153,15 @@ export function landscape(scene:T.Scene,course:number) {
         const x=bend(z)
         const wave=Math.cos(i*2.93+d*3.68)
         put(banks,x+d*(9.78+wave),-2.12+wave*.73,-z,1.065,0,i*.623)
+        // Taper the floating sweets into the bank before they reach solid fog.
+        if(z>58) continue
+        const fade=1-T.MathUtils.smoothstep(z,32,58)
         if(i%2===0) {
           const pastry=(i+(d+1))%4===0
           const angle=.25*Math.sin(i*3.38+t*.63)
-          put(pastry?cakes:rings,x+d*(7.53+wave),pastry?.46+wave*.3:1.55+wave*.9,-z,1.24,angle,-d*.427)
+          put(pastry?cakes:rings,x+d*(7.53+wave),(pastry?.46+wave*.3:1.55+wave*.9)-2*(1-fade),-z,1.24*fade,angle,-d*.427)
         }
-        if(i%3===1) put(i%2?balloons:mint,x+d*(11.26+wave*3),5.6+2.2*Math.cos(t*.53+i+d),-z,1.8+wave*.4,.179*wave,i+t*.15)
+        if(i%3===1 && z<56) put(i%2?balloons:mint,x+d*(11.26+wave*3),5.6+2.2*Math.cos(t*.53+i+d),-z,(1.8+wave*.4)*fade,.179*wave,i+t*.15)
       }
     }
     batches.forEach(b=>{ b.visible=b.count!==0; b.instanceMatrix.needsUpdate=true })

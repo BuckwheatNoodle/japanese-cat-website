@@ -47,10 +47,15 @@ test("空のコースで相棒選び・移動・一時停止・復帰・一覧",
   await page.emulateMedia({ reducedMotion:"reduce" })
   const errors:string[]=[]
   page.on("pageerror", error=>errors.push(error.message))
+  page.on("console", message=>{
+    if (message.type()==="error" && /WebGL|THREE|shader/i.test(message.text())) errors.push(message.text())
+  })
   await page.goto("/")
   const button=(name:string)=>page.getByRole("button",{name,exact:true})
   await page.getByRole("button",{name:/にゃんこスカイダッシュ/}).click()
   await expect(page).toHaveURL(/#sky$/)
+  await expect(page.getByRole("heading",{name:"にゃんこスカイダッシュ"})).toBeVisible()
+  await expect.poll(()=>page.locator('[data-testid="sky-game"] h1 img').evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await button("次のねこ").click()
   await expect(page.getByText("キキ",{exact:true})).toBeVisible()
   await page.getByRole("button",{name:/いちご夕焼け/}).click()

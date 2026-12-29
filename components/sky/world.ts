@@ -2,7 +2,6 @@ import * as T from "three"
 import { laneWidth, SkyRace } from "@/lib/sky-race"
 import { rider } from "./rider"
 import { group, models } from "./models"
-
 import { landscape } from "./landscape"
 import { runway, wake } from "./runway"
 import { effects } from "./light"
@@ -27,7 +26,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const trail=wake(scene)
   const backdrop=landscape(scene,race.course)
   const {glows,shadows,flecks}=effects(scene)
-  const pickups = Array.from({length:20},()=>mesh(scene,star,"#ffbf17",0,0,0,.62))
+  const pickups = Array.from({length:20},()=>mesh(scene,star,"#ffbf17",0,0,0,.61))
   const hearts = Array.from({length:3},()=>mesh(scene,heartGeo,"#fc4370",0,0,0,.73))
   const storms = Array.from({length:14},()=>{ const g=group(scene); storm(g); return g })
   const arch = group(scene)
@@ -79,9 +78,9 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       camera.rotation.set(portrait ? -.29 : -.325,0,-bank*.023)
     }
     camera.updateProjectionMatrix()
-    player.scale.setScalar(statue ? Math.min(1,aspect*1.87,height < 640 ? .80 : 1) : portrait ? .65 : .62)
-    player.position.set(lane,(statue ? .12 : .21)+jump + Math.sin(motion*3.8)*.06,0)
-    player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? yaw -.13 + Math.sin(motion*1.4)*.15 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
+    player.scale.setScalar(statue ? Math.min(1,aspect*1.82,height < 640 ? .80 : .957) : portrait ? .65 : .62)
+    player.position.set(lane,(statue ? .18 : .21)+jump + Math.sin(motion*3.8)*.06,0)
+    player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? yaw - .13 + Math.sin(motion*1.4)*.15 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
     player.visible = !race.shield || reduced || statue || Math.sin(time*25) > -.35
     pose(motion, bank, boost)
     roadSurface(curve,travel,lane,jump,boost,!statue)
@@ -94,15 +93,16 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     if(!statue) for (let i=race.next; i<race.items.length; i++) {
       const item = race.items[i]
       const z = item.z - travel
-      if (z>76) break
+      if (z>64) break
       const hazard=item.kind==="cloud"
       const obj=hazard?storms[a++]:item.kind==="star"?pickups[b++]:hearts[c++]
       const x=curve(z)+item.lane*laneWidth
       const magnet = !hazard && boost ? Math.max(0,1-z/9) : 0
       obj.position.set(x+(lane-x)*magnet,(hazard?.76:1.12)+Math.sin(motion*4+i)*.09+magnet*jump,-z)
       obj.rotation.set(0,hazard?0:Math.sin(motion*4+i)*.65,hazard?Math.sin(motion*3+i)*.07:motion*.8)
-      if (!boost) shadows.add(x,.029,-z,hazard?2.72:1.4,hazard?1.9:.83,-Math.PI*.5)
-      if (!hazard) glows.add(obj.position.x,obj.position.y,-z-.28,2.54)
+      if (!hazard) obj.scale.setScalar((item.kind==="star"?.61:.73)*(1-T.MathUtils.smoothstep(z,49,64)))
+      if (!boost && z<51) shadows.add(x,.029,-z,hazard?2.72:1.4,hazard?1.9:.83,-Math.PI*.5)
+      if (!hazard && z<51) glows.add(obj.position.x,obj.position.y,-z-.28,2.54)
       obj.visible=true
     }
     glows.end()
@@ -110,15 +110,15 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     for(;a<storms.length;a++) storms[a].visible=false
     for(;b<pickups.length;b++) pickups[b].visible=false
     for(;c<hearts.length;c++) hearts[c].visible=false
-    arch.visible=!statue && length-travel<76
+    arch.visible=!statue && length-travel<67
     arch.position.set(curve(length-travel),0,travel-length)
     flicker.forEach((obj,i)=>{
       const cycle=(motion*1.5+i*.137)%1
-      obj.visible=(statue||boost||burst>0)
-      const size = .126*Math.sin(Math.PI*cycle)
+      obj.visible=statue||(!reduced&&(boost||burst>0))
+      const size = (statue?.104:.083)*Math.sin(Math.PI*cycle)
       obj.scale.setScalar(size)
       const angle=i*tau/15+motion*.36
-      obj.position.set(lane+Math.cos(angle)*(statue?1.92:1.1+cycle),jump+(statue?1.9:1.1)+Math.sin(angle)*(statue?1.82:1.1),cycle*1.7)
+      obj.position.set(lane+Math.cos(angle)*(statue?1.92:1.1+cycle),jump+(statue?1.9:1.1)+Math.sin(angle)*(statue?1.73:1.1),statue?cycle*1.42:cycle*1.7-.7)
       obj.rotation.z=motion*2
     })
     renderer.render(scene,camera)

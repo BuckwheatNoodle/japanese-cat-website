@@ -33,7 +33,7 @@ export function models() {
   for (const [x,y] of [[-.19,-.035],[-.025,-.035],[-.095,-.32],[.2,.07],[.045,.07],[.16,.29]]) bolt.lineTo(x,y)
   bolt.closePath()
   const boltGeo = puff(bolt,.042,.015)
-  const star = pillow()
+  const star = pillow(12,4)
   const gold = enamel("#ffbe10")
   const heart = new T.Shape()
   heart.moveTo(0,.33)

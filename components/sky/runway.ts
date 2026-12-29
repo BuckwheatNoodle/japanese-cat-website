@@ -17,7 +17,7 @@ export function runway(scene:T.Scene, course:number) {
   for(let j=0;j<rows;j++) {
     profile.forEach(([x,y],i)=>{
       const k=j*n+i
-      pos.setXYZ(k,x,y,14-j)
+      pos.setXYZ(k,x,y-.018*Math.max(0,j-86)**2,14-j)
       uv.setXY(k,x,j-14)
       if(j&&i) index.push(k-n-1,k-n,k,k-n-1,k,k-1)
     })
@@ -68,7 +68,7 @@ export function runway(scene:T.Scene, course:number) {
         float grit=hash(floor(sprinkle));
         vec2 p=fract(sprinkle)-.5;
         float twinkle=1.-smoothstep(.01,.04,abs(p.x*p.y)+.09*dot(p,p));
-        c+=.36*twinkle*step(.82,grit)*(1.-smoothstep(4.,22.,z));
+        c+=.255*twinkle*step(.907,grit)*(1.-smoothstep(4.,22.,z));
         float rail=smoothstep(3.78,3.82,a);
         if(rail>0.){
           vec3 curb=mix(vec3(1.,.32,.51),vec3(1.,.97,.82),smoothstep(-.16,.16,cos(s*2.75+a*3.7)));
