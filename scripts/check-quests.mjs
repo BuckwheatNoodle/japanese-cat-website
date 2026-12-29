@@ -46,6 +46,7 @@ for(const [device,width,height] of [["mobile",390,844],["mini",320,690],["wide",
    await p.getByRole("button",{name:/流星群/}).click()
    await btn("一時停止").click()
    await shot("pause")
+   await expect(btn("つづける")).toBeInViewport({ratio:.98})
    const more=Array.from({length:42},(_,i)=>({...fixture.run.mobs[i%fixture.run.mobs.length],uid:100+i,id:i%4,x:Math.cos(i*.63)*(3+i*.13),y:Math.sin(i*.63)*(3+i*.13),hp:180,max:180}))
    await set({...common,serial:200,mobs:more,fever:3.22,charge:0,alarm:116.34,clocks:Array(12).fill(.68)})
    await btn("つづける").click()
