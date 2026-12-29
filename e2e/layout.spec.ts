@@ -103,21 +103,21 @@ test.describe("ゲームタブ", () => {
     await page.goto("/")
     await openPrimaryTab(page, "games")
     const cards = page.getByTestId("games-content").getByTestId("game-card")
-    await expect(cards).toHaveCount(8)
+    await expect(cards).toHaveCount(9)
     await expect(cards.first()).toBeVisible()
   })
 
   test("ゲームカードをタップすると展開される", async ({ page }) => {
     await page.goto("/")
     await openPrimaryTab(page, "games")
-    await page.getByTestId("game-card").first().click()
+    await page.getByTestId("game-card").filter({ hasText: "保護ねこゲーム" }).click()
     await expect(page.getByTestId("game-expanded")).toBeVisible()
   })
 
   test("展開したゲームから一覧に戻れる", async ({ page }) => {
     await page.goto("/")
     await openPrimaryTab(page, "games")
-    await page.getByTestId("game-card").first().click()
+    await page.getByTestId("game-card").filter({ hasText: "保護ねこゲーム" }).click()
     await page.getByTestId("game-back-button").click()
     await expect(page.getByTestId("game-card").first()).toBeVisible()
   })

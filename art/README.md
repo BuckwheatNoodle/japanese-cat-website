@@ -6,3 +6,5 @@ cafe-display.ttf は [M PLUS Rounded 1c ExtraBold](https://github.com/google/fon
 
 
 postcards.png は「旅する絵はがき」のために生成した原画6点です。左上から横に順番に読み、絵の境目を除いて WebP に変換します。
+
+sky-cover.png と sky-horizons.png はスカイダッシュの表紙と3種類の空のために生成した原画です。猫・翼・走路・障害物は Three.js で立体的に描画します。

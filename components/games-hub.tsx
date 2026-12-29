@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, Puzzle, PawPrint, WandSparkles } from "lucide-react"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, Rocket, Puzzle, PawPrint, WandSparkles } from "lucide-react"
 import { assetPath } from "@/lib/utils"
 
 const PostcardGame = dynamic(() => import("./postcard-game").then((m) => m.PostcardGame), { loading: () => <p role="status">旅の支度をしています…</p> })
@@ -27,6 +27,16 @@ type GameDef = {
 }
 
 const GAMES: GameDef[] = [
+  {
+    id: "sky",
+    title: "にゃんこスカイダッシュ",
+    description: "星に乗って空を大冒険！ かみなり雲を飛びこえよう",
+    detail: "3Dアクション・3コース",
+    tone: "lavender",
+    icon: Rocket,
+    component: null,
+    artSrc: "/cafe/sky.webp",
+  },
   {
     id: "rescue",
     title: "保護ねこゲーム",
@@ -105,13 +115,14 @@ const GAMES: GameDef[] = [
 
 type GamesHubProps = {
   route: "games" | "soda" | "trip"
+  onOpenSky: () => void
   onOpenTrip: () => void
   onOpenSoda: () => void
   onBack: () => void
   onOpenRoom: () => void
 }
 
-export function GamesHub({ route, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
+export function GamesHub({ route, onOpenSky, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
   const [localGame, setSelectedGame] = useState<string | null>(null)
   const selectedGame = route === "games" ? localGame : route
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -133,6 +144,7 @@ export function GamesHub({ route, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: 
   const selectGame = (gameId: string | null) => {
     if (gameId) returnToGameRef.current = gameId
     if (gameId === "soda") return onOpenSoda()
+    if (gameId === "sky") return onOpenSky()
     if (gameId === "trip") return onOpenTrip()
     if (route !== "games") return onBack()
     setSelectedGame(gameId)

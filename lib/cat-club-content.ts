@@ -12,8 +12,8 @@ export type CatGesture = {
 
 export function getCatGestures(state: AppStateV1): CatGesture[] {
   const completed = new Set(state.stats.completedColoringPageIds)
-  // Different postcards have separate records but count as one game.
-  const played = new Set(Object.keys(state.stats.gameHighScores).map((id) => id.startsWith("trip-") ? "trip" : id))
+  // Different courses and postcards have separate records but count as one game.
+  const played = new Set(Object.keys(state.stats.gameHighScores).map((id) => id.startsWith("trip-") ? "trip" : id.startsWith("sky-") ? "sky" : id))
   return [
     { id: "tail-up", name: "しっぽをぴん", description: "うれしい挨拶。しっぽを立てて近づきます。", catName: "トラちゃん", emoji: "！", unlockHint: "ゲームを1回遊ぶ", unlocked: state.stats.gamesPlayed > 0 },
     { id: "zoomies", name: "急に大運動会", description: "元気が余ると部屋を一気に駆け抜けます。", catName: "トラちゃん", emoji: "➜", unlockHint: "2種類のゲームを遊ぶ", unlocked: played.size >= 2 },

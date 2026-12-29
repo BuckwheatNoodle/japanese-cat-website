@@ -2041,3 +2041,5 @@ html[data-miyuki-contrast="high"] .site-frame button { outline: 1px solid curren
 .game-choice-art[data-game="trip"] > img { padding: 5px; border-radius: 14%; transform: rotate(-5deg) scale(.86); }
 .main-stage[data-screen="trip"] .game-expanded { padding-top: 10px; }
 .main-stage[data-screen="trip"] .back-button { margin-bottom: 10px; }
+
+.game-choice-art[data-game="sky"] > img { object-fit: cover; object-position: 50% 39%; padding: 0; filter: none; }

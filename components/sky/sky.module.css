@@ -1,0 +1,115 @@
+.stage {
+  --ink: #372358;
+  --berry: #ce325e;
+  --edge: max(14px, env(safe-area-inset-top));
+  --floor: max(16px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 50;
+  overflow: hidden;
+  font-family: "Cafe Rounded","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+.sky, .canvas { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+.sky { background-size: cover; background-position: center center; height: 64%; mask-image: linear-gradient(black 80%,transparent); }
+.stage[data-phase="running"] .sky, .stage[data-phase="paused"] .sky { height: 38%; }
+.stage button { cursor: pointer; touch-action: manipulation; display: inline-flex; justify-content: center; align-items: center; gap: 6px; transition: scale .18s; }
+.stage button:focus-visible { outline: 4px solid #27176d; outline-offset: 3px; }
+.stage button:active { scale: .95; }
+.stage svg { stroke-width: 2.7; }
+.top, .arrows, .controls { position: absolute; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.top { left: max(14px,env(safe-area-inset-left)); right: max(14px,env(safe-area-inset-right)); top: var(--edge); z-index: 2; }
+.top button,.arrows button,.controls button {
+  min-width: 46px; height: 46px; pointer-events: auto; background: #fffdf7f5; border: 3px solid white; color: var(--ink); border-radius: 50%;
+  box-shadow: 0 4px #d8cde2,0 7px 16px #2b144840;
+}
+.title {
+  position: absolute; top: max(22px,4%); width: 100%; font-size: clamp(1.65rem,min(7.65vw,6.1dvh),4rem); line-height: 1.12;
+  font-weight: 900; letter-spacing: .025em; color: #e74b74;
+  -webkit-text-stroke: .14em #fffdf4; paint-order: stroke fill;
+  filter: drop-shadow(0 .075em #ac3f69) drop-shadow(0 .12em .09em #81447647);
+  pointer-events: none;
+}
+.title span { display:block; font-size:.62em; color:#683889; margin-bottom:.09em; }
+.arrows { width: min(91%,58dvh); top: 41%; left: 50%; transform: translate(-50%,-50%); }
+.arrows button { height: clamp(45px,7dvh,65px); aspect-ratio: 1; }
+.arrows svg { width: 65%; height: 65%; }
+.dock, .problem {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--floor);
+  display: grid; gap: clamp(8px,1.35dvh,16px); width: min(94%,540px); justify-items: stretch;
+  padding: clamp(10px,1.9dvh,20px); border-radius: 28px; box-shadow: 0 6px #ead9ec,0 12px 22px #40216d4a;
+  background: #fffcf3f5; border: 3px solid white;
+}
+.name {
+  position: absolute; left: 50%; transform: translate(-50%,-70%); top: -9px;
+  padding: 3px 19px; border-radius: 30px; background: #593180; color: white;
+  font-size: clamp(.82rem,1.95dvh,1.18rem); white-space: nowrap; border: 3px solid white;
+}
+.courses { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(5px,1.2vw,12px); }
+.courses button {
+  flex-direction: column; gap: 0; overflow: hidden; border-radius: 16px; background: white; border: 2px solid #d7c9de;
+  font-size: clamp(.74rem,3.3vw,1rem); font-weight: 800; padding-bottom: 4px;
+}
+.courses button[aria-pressed=true] { background: #ffe783; border-color: #b75617; box-shadow: 0 0 0 2px #ffb839; }
+.courses span {
+  font-size: clamp(.65rem,2.9vw,.8rem); display: flex; justify-content: center; align-items: center;
+  height: clamp(26px,6.3dvh,70px); width: 100%; background-size: cover; background-position: center;
+  color: white; text-shadow: 0 1px 4px #402444,0 1px 3px #261545; margin-bottom: 4px;
+}
+.start {
+  min-height: clamp(48px,7dvh,68px); font-size: clamp(1.16rem,3.1dvh,1.66rem);
+  border-radius: 19px; background: linear-gradient(#fd5879,#df275a); color: white;
+  text-shadow: 0 2px #b3305d; border-top: 3px solid #ff9eae;
+  box-shadow: 0 5px #b12152,0 7px 12px #c3306033; margin-bottom: 4px;
+}
+.dock p, .problem p,.links, .meter div, .meter span, .meter strong, .chain {
+  display:flex; gap:5px; justify-content:center; align-items:center;
+}
+.dock p,.problem p { line-height: 1.5; font-size: clamp(.72rem,3vw,.95rem); }
+.meter,.chain,.message { border: 2px solid white; border-radius: 18px; padding: 5px 13px; background: #fffbf3f2; box-shadow: 0 4px 9px #3513442b; }
+.meter { width: min(51%,370px); }
+.meter div { justify-content:space-between; }
+.meter span { gap: 2px; }
+.meter progress,.chain progress { display:block; appearance:none; height:7px; width:100%; border-radius: 25px; overflow: hidden; margin-top: 3px; }
+.stage progress::-webkit-progress-bar { background: #e5d9ed; }
+.stage progress::-webkit-progress-value { background: #14bfa3; }
+.chain,.message { position: absolute; top: calc(var(--edge) + 58px); left: 50%; transform: translateX(-50%); white-space:nowrap; font-size:.87rem; pointer-events:none; }
+.chain[data-boost=true] { background: #623692; color:white; }
+.chain progress { width:60px; margin:0; }
+.chain progress::-webkit-progress-value { background:#ffdc41; }
+.message { top:auto; bottom:calc(var(--floor) + 89px); }
+.message:empty { display:none; }
+.controls { bottom:var(--floor); left: 50%; transform:translateX(-50%); width:min(90%,460px); gap:14px; }
+.controls button { width:clamp(60px,17vw,76px); height:clamp(60px,17vw,76px); }
+.controls button:nth-child(2) { background:#683db6; color:white; flex:1; border-radius: 40px; box-shadow: 0 5px #412268,0 8px 16px #27123844; }
+.controls svg { width:32px; height:32px; }
+.problem { bottom:auto; top:50%; transform:translate(-50%,-50%); padding:26px; gap:18px; }
+.stage h2 { font-size:clamp(1.35rem,4dvh,2rem); color:var(--berry); }
+.links button { border-radius:14px; background:#eee5fa; padding:10px 14px; min-height:44px; font-size:.88rem; }
+@media(hover:hover){.stage button:hover { scale:1.035; }}
+@media(max-height:720px){
+  .dock { gap:8px; padding:10px; }
+  .courses span { height:30px; }
+  .name { top:-7px; }
+  .title { top:2.6%; }
+}
+@media(max-height:570px) and (orientation:landscape){
+  .dock { left:auto; right:3%; width:43%; transform:none; bottom:6%; padding:9px; }
+  .arrows { left:26%; top:55%; width:41%; }
+  .title { top:6%; font-size:1.45rem; }
+  .title span { display:inline; }
+  .courses button { font-size:.72rem; }
+  .dock p { font-size:.7rem; }
+  .controls { width:94%; }
+  .controls button { width:54px; height:54px; }
+  .controls button:nth-child(2) { position:absolute; right:76px; width:120px; }
+  .message { bottom:auto; top:33%; }
+  .links button { padding:5px; }
+}

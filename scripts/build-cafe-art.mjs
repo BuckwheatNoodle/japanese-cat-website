@@ -28,3 +28,11 @@ for (let i = 0; i < 6; i++) {
     .extract({ left: (i % 3) * 512 + 3, top: Math.floor(i / 3) * 512 + 3, width: 506, height: 506 })
     .webp({ quality: 91 }).toFile(target + "/trip-" + i + ".webp")
 }
+
+await sharp("art/sky-cover.png").resize(720).webp({quality: 88}).toFile(target + "/sky.webp")
+const sky = sharp("art/sky-horizons.png")
+const { width, height } = await sky.metadata()
+for (let i = 0; i < 3; i++) {
+  await sky.clone().extract({ left: 0, top: Math.round(i * height / 3) + 4, width, height: Math.floor(height / 3) - 8 })
+    .webp({quality: 89}).toFile(target + "/sky-" + i + ".webp")
+}

@@ -20,6 +20,7 @@ type HeroProps = {
   recommendation: ActivityTab
   onOpenClub: () => void
   onOpenSoda: () => void
+  onOpenSky: () => void
   onOpenTrip: () => void
 }
 
@@ -36,7 +37,7 @@ const activities = [
   { id: "diary", label: "日記", short: "日記" },
 ] as const
 
-export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda, onOpenTrip }: HeroProps) {
+export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda, onOpenTrip, onOpenSky }: HeroProps) {
   const { state, dailyMissions } = useProgression()
   const [speaking, setSpeaking] = useState<number | null>(null)
   const greeted = pets.filter(Boolean).length
@@ -115,6 +116,12 @@ export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recom
           </div>
         </div>
       </div>
+
+      <button type="button" data-cue="shine" className={styles.sky} onClick={onOpenSky}>
+        <Image src={assetPath("/cafe/sky.webp")} alt="" width={240} height={160} />
+        <span><small>3D アクション</small><strong>にゃんこスカイダッシュ</strong></span>
+        <ArrowRight aria-hidden="true" />
+      </button>
 
       <div className={styles.activities}>
         {activities.map((item) => (
