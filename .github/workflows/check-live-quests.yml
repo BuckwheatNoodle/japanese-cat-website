@@ -1,0 +1,85 @@
+name: Verify published cat quests
+on:
+  push:
+    branches: [codex/three-cat-quests]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+      - run: npx playwright install --only-shell chromium
+      - name: Play the three quests on the published site
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium, expect } from "@playwright/test"
+          const root="https://buckwheatnoodle.github.io/japanese-cat-website/"
+          const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]})
+          try {
+            for(const [width,height] of [[390,844],[1280,800]]) {
+              const page=await browser.newPage({viewport:{width,height},hasTouch:width<500,isMobile:width<500,locale:"ja-JP",reducedMotion:width<500?"no-preference":"reduce"})
+              const errors=[]
+              page.setDefaultTimeout(30000)
+              page.on("pageerror",e=>errors.push(e.message.slice(0,150)))
+              page.on("console",m=>{if(m.type()==="error"&&/shader|THREE|WebGL/i.test(m.text())) errors.push(m.text().slice(0,140))})
+              page.on("response",r=>{if(r.url().startsWith(root)&&r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
+              const btn=name=>page.getByRole("button",{name,exact:true})
+              const entry=await page.goto(root+"#games",{waitUntil:"domcontentloaded"})
+              expect(entry.status()).toBe(200)
+              for(const [id,name] of [["shop","にゃんこ魔法雑貨店"],["guild","ねこねこ冒険団"],["survivor","にゃんこ夜ふかしサバイバー"]]){
+                const cover=page.getByTestId("game-card").filter({hasText:name})
+                await expect(cover).toBeVisible()
+                await cover.click()
+                await expect(page).toHaveURL(root+"#"+id)
+                await btn("冒険スタート").click()
+                if(id==="survivor"){
+                  await btn("一時停止").waitFor()
+                  if(width<500){
+                    const cdp=await page.context().newCDPSession(page)
+                    const touch=(type,x)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:x?[{x,y:height*.48}]:[]})
+                    await touch("touchStart",width/2)
+                    await touch("touchMove",width/2+64)
+                    await page.waitForTimeout(700)
+                    await touch("touchEnd")
+                  }else{
+                    await page.keyboard.down("ArrowRight")
+                    await page.waitForTimeout(520)
+                    await page.keyboard.up("ArrowRight")
+                  }
+                  await btn("ダッシュ").click()
+                  await btn("一時停止").click()
+                  await btn("つづける").waitFor()
+                  const n=await page.evaluate(()=>JSON.parse(localStorage.getItem("miyuki.quest.v1.survivor")).run)
+                  expect(n.x).toBeGreaterThan(0)
+                  expect(n.cool).toBeGreaterThan(0)
+                  await btn("つづける").click()
+                }else{
+                  const stock=page.getByRole("button",{name:/ [0-9]G$/}).first()
+                  if(width<500)await stock.tap()
+                  else await stock.click()
+                  await page.locator('[data-slot="'+(id==="shop"?3:1)+'"]').click()
+                  await page.getByText("売り切れ").first().waitFor()
+                  await btn("バトル開始").click()
+                  await btn("結果へ").click()
+                  await page.getByRole("button",{name:/おこづかい/}).click()
+                  await btn("バトル開始").waitFor()
+                }
+                await btn("中断してタイトルへ").click()
+                await page.reload()
+                await page.getByRole("button",{name:/続きから/}).waitFor()
+                await btn("ゲーム一覧に戻る").click()
+                console.log(width,id,"live OK")
+              }
+              expect(errors).toEqual([])
+              await page.close()
+            }
+          }finally{await browser.close()}
+          JS
