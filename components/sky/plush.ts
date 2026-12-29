@@ -31,6 +31,9 @@ const velvet = `
     c += (.32*rim + .23*pow(max(dot(n,normalize(vec3(-.5,1.,-.22))),0.),4.))
          *mix(bounce,vec3(1.,.91,.62),warmth);
     c += .095 * pow(max(0.,dot(n,normalize(vec3(-.6,.72,.5)))),6.);
+    // Roll off the brightest values to retain detail in white fur.
+    vec3 peak=max(c-.80,0.);
+    c=min(c,vec3(.80))+.207*(1.-exp(-peak*4.4));
     gl_FragColor=vec4(c,1.);
   }
 `
@@ -178,7 +181,7 @@ export function enamel(hex:string, gloss=1) {
       uniform vec3 base;
       uniform float gloss;
       void main(){
-        vec3 n=normalize(N),v=normalize(V);
+        vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.),v=normalize(V);
         vec3 r=reflect(-v,n);
         vec3 key=normalize(vec3(-.58,.78,.51));
         float diffuse=smoothstep(-.86,.88,dot(key,n));
@@ -190,6 +193,8 @@ export function enamel(hex:string, gloss=1) {
         c+=gloss*(vec3(1.,.96,.85)*(.74*pow(hot,53.)+.25*pow(hot,7.))
           +vec3(.73,.85,1.)*.51*pow(max(0.,dot(r,normalize(vec3(.97,.38,-.4)))),23.)
           +.22*pow(max(0.,r.y),5.));
+        vec3 peak=max(c-.83,0.);
+        c=min(c,vec3(.83))+.19*(1.-exp(-peak*5.));
         gl_FragColor=vec4(c,1.);
       }`
   })

@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Heart, Home, Pause, Play, RotateCcw, Sparkles, Star, Trophy, Volume2, VolumeX, Zap } from "lucide-react"
 import { useProgression } from "../progression-provider"
@@ -34,6 +35,7 @@ export function SkyDash({ onBack, onHome }: Props) {
   const settings = state.settings
   const current = useRef({ settings, recordEvent })
   const drag = useRef<{x:number; y:number} | null>(null)
+  const spin = useRef({ yaw:0, start:0, held:false })
   const active = hud.status === "running"
   const menu = hud.status === "ready"
   const paused = hud.status === "paused"
@@ -59,6 +61,9 @@ export function SkyDash({ onBack, onHome }: Props) {
     }
     const r = new SkyRace(course,signal)
     race.current = r
+    const turn = spin.current
+    turn.held = false
+    turn.yaw = 0
     setHud(snapshot(r))
     setNote("")
     setSaved(true)
@@ -119,7 +124,8 @@ export function SkyDash({ onBack, onHome }: Props) {
         }
         if (r.status !== "running" || now - published > 50) { setHud(snapshot(r)); published = now }
       }
-      world.draw(clock,reduce,burst)
+      if (!turn.held) turn.yaw *= Math.exp(-seconds*5)
+      world.draw(clock,reduce,burst,turn.yaw)
       drawnPhase = r.status
     }
     const invalidate = () => { drawnPhase = undefined }
@@ -170,12 +176,26 @@ export function SkyDash({ onBack, onHome }: Props) {
     <div className={css.sky} style={{ backgroundImage:'url("' + assetPath("/cafe/sky-" + course + ".webp") + '")' }} />
     <canvas ref={canvas} className={css.canvas} aria-label="星に乗って空を走るねこ"
       onPointerDown={e=>{
+        if (menu) {
+          if (settings.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+          spin.current.start = e.clientX
+          spin.current.held = true
+          e.currentTarget.setPointerCapture(e.pointerId)
+          return
+        }
         if (!active) return
         e.currentTarget.setPointerCapture(e.pointerId)
         drag.current = {x:e.clientX,y:e.clientY}
       }}
-      onPointerCancel={()=>{drag.current=null}}
+      onPointerMove={e=>{
+        const turn=spin.current
+        if(!turn.held || !menu) return
+        turn.yaw = Math.max(-Math.PI,Math.min(Math.PI,turn.yaw + (e.clientX-turn.start)*.015))
+        turn.start = e.clientX
+      }}
+      onPointerCancel={()=>{drag.current=null; spin.current.held=false}}
       onPointerUp={e=>{
+        spin.current.held=false
         if (!drag.current || !active) return
         const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y
         drag.current=null
@@ -201,7 +221,7 @@ export function SkyDash({ onBack, onHome }: Props) {
       <p>WebGL 2 が使えるブラウザで開いてね。</p>
       <button className={css.start} type="button" onClick={onBack}>ゲーム一覧へ</button>
     </div> : menu ? <>
-      <h1 className={css.title}><span>にゃんこ</span>スカイダッシュ</h1>
+      <h1 className={css.title}><Image src={assetPath("/cafe/sky-logo.webp")} width={960} height={410} alt="にゃんこスカイダッシュ" priority/></h1>
       <div className={css.arrows}>
         <button type="button" onClick={()=>changePilot(-1)} aria-label="前のねこ"><ChevronLeft /></button>
         <button type="button" onClick={()=>changePilot(1)} aria-label="次のねこ"><ChevronRight /></button>

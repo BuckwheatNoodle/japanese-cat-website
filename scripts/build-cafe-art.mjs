@@ -36,3 +36,5 @@ for (let i = 0; i < 3; i++) {
   await sky.clone().extract({ left: 0, top: Math.round(i * height / 3) + 4, width, height: Math.floor(height / 3) - 8 })
     .webp({quality: 89}).toFile(target + "/sky-" + i + ".webp")
 }
+
+await sharp("art/sky-logo.png").resize({width:960,withoutEnlargement:true}).webp({quality:94}).toFile(target + "/sky-logo.webp")

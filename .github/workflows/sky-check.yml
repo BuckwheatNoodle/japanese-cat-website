@@ -34,7 +34,7 @@ jobs:
         working-directory: review-target
         run: |
           mkdir -p docs/sky-review
-          for name in phone-select small-select pc-select; do
+          for name in phone-select small-select pc-select phone-play small-play pc-play; do
             cp "../docs/sky-review/$name.jpg" "docs/sky-review/$name.jpg"
             git add -- "docs/sky-review/$name.jpg"
           done

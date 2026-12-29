@@ -6,7 +6,7 @@ const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]})
 try {
  for (const [key,width,height] of [["phone",390,844],["pc",1280,800],["small",390,844]]) {
    const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:key==="pc"?1:2,locale:"ja-JP",reducedMotion:key==="pc"?"no-preference":"reduce"})
-   p.setDefaultTimeout(16000)
+   p.setDefaultTimeout(30000)
    p.on("pageerror",e=>console.error(e.message.slice(0,180)))
    p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,220))})
    async function shot(id){
@@ -25,6 +25,9 @@ try {
    if(key==="pc")await p.getByRole("button",{name:/星の海/}).click()
    if(key==="small")await p.getByRole("button",{name:/いちご夕焼け/}).click()
    await shot("select")
+   await btn("スタート").click()
+   await btn("ジャンプ").waitFor()
+   await shot("play")
    await p.close()
  }
 }finally{await browser.close()}

@@ -60,7 +60,7 @@ export function rider(root:T.Group,id:number,course:number) {
   const fabric=enamel(scarf,.23)
   const eye=eyeMaterial(["#c97624","#fda627","#36baff"][id])
   const gold=enamel("#ffcc23")
-  const white=enamel("#fff9e5",.55)
+  const white=enamel("#fff2ea",.55)
   const velvet=enamel("#3c1c30",.025)
   const sphere=new T.SphereGeometry(1,36,22)
   const small=new T.SphereGeometry(1,16,12)
@@ -196,7 +196,7 @@ export function rider(root:T.Group,id:number,course:number) {
       c.multiplyScalar(1-.155*inner*(1-p.y))
     },(p,v)=>{
       v.x*=1-.55*p.y
-      v.z=v.z*(1-.46*p.y)-.67*smoothstep(p.z,.33,1)*smoothstep(p.y,-.62,-.1)
+      v.z=v.z*(1-.46*p.y)-.45*smoothstep(p.z,.33,1)*smoothstep(p.y,-.62,-.1)
       v.y+=.14*(1-p.y*p.y)
     })
     const socket=mount(head,d*.439,.004,.802)
@@ -209,7 +209,7 @@ export function rider(root:T.Group,id:number,course:number) {
     coat(head,milk,d*.137,-.235,.835,.211,.133,.102,460,.06,(u,c)=>c.multiplyScalar(.99+.07*u.y))
     for(let j=0;j<3;j++) {
       const y=-.228-j*.069
-      const rise=.17-j*.145
+      const rise=.137-j*.131
       const line=tube([[d*.638,y,.62],[d*.933,y+rise*.43,.62],[d*(1.205-j*.043),y+rise,.575]],.008,7)
       item(head,line,whiskers)
     }
@@ -232,7 +232,7 @@ export function rider(root:T.Group,id:number,course:number) {
     oval(bow,gold,0,0,.104,.089)
   }
   return (time:number,bank:number,happy:boolean) => {
-    head.rotation.set(-.021+.033*Math.cos(time*1.8),bank*.26+.085*Math.sin(time*1.33),.104*Math.cos(time*1.84)-bank*.12)
+    head.rotation.set(-.021+.033*Math.cos(time*1.8),bank*.26+.085*Math.sin(time*1.33),.078*Math.cos(time*1.84)-bank*.12)
     cat.position.y=.023*Math.sin(time*2.8)
     const openness=clamp(Math.abs(time%3.78-2.84)*10.5,.061,1)
     blink.forEach(eye=>eye.scale.y=openness)
