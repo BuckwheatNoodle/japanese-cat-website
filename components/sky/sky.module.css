@@ -168,3 +168,13 @@
   .message { font-size:.78rem; }
   .dock .goal { font-size:.66rem; }
 }
+
+.controls[data-takeoff=true] button:nth-child(2){
+  background:linear-gradient(#f55378,#d4185a); color:white;
+  border-color:#fff192; box-shadow:0 4px #a2225c,0 0 10px 4px #fff365;
+  font-size:clamp(.8rem,3.6vw,1.18rem);
+}
+.controls[data-takeoff=true] button:nth-child(2) svg { width:20px; }
+@media(max-height:570px) and (orientation:landscape){
+  .controls[data-takeoff=true] button:nth-child(2) { font-size:.8rem; }
+}

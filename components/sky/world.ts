@@ -34,6 +34,34 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const hoop=new T.TorusGeometry(.93,.103,12,48)
   const gold=enamel("#ffb600")
   const jewel=enamel("#ff327c")
+  // Two chevrons mark the launch point, one jump apex before the hoop.
+  const padGeometry=new T.PlaneGeometry(2.02,2.9)
+  const padMaterial=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec2 p;
+      void main(){
+        p=uv*2.-1.;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 p;
+      void main(){
+        vec2 q=abs(p)-vec2(.72,.76);
+        float edge=length(max(q,0.))+min(max(q.x,q.y),0.)-.21;
+        vec3 c=mix(vec3(.92,.15,.43),vec3(1.,.49,.12),p.y*.5+.5);
+        c=mix(c,vec3(1.,.96,.60),smoothstep(-.13,-.08,edge));
+        float chevron=abs(abs(p.y+.55*abs(p.x)-.18)-.31);
+        float a=(1.-smoothstep(.113,.148,chevron))*(1.-smoothstep(.52,.57,abs(p.x)));
+        gl_FragColor=vec4(mix(c,vec3(1.),a),.92*(1.-smoothstep(-.045,0.,edge)));
+      }`
+  })
+  const pads=Array.from({length:6},()=>{
+    const pad=new T.Mesh(padGeometry,padMaterial)
+    pad.rotation.x=-Math.PI/2
+    scene.add(pad)
+    return pad
+  })
   const gates=Array.from({length:6},()=>{
     const gate=group(scene)
     gate.add(new T.Mesh(hoop,gold))
@@ -123,6 +151,15 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       if (z>64) break
       const hazard=item.kind==="cloud"
       if(item.kind==="ring"){
+        const pad=pads[g]
+        const launch=z-race.speed*.37
+        pad.visible=launch> -2 && launch<33
+        if(pad.visible){
+          pad.position.set(curve(launch)+item.lane*laneWidth,.045,-launch)
+          pad.scale.setScalar(1-T.MathUtils.smoothstep(launch,23,33))
+          pad.rotation.order="YXZ"
+          pad.rotation.y=-Math.atan((curve(launch+.5)-curve(launch-.5)))
+        }
         const gate=gates[g++]
         gate.visible=true
         gate.position.set(curve(z)+item.lane*laneWidth,3.18+.073*Math.cos(motion*4),-z)
@@ -142,7 +179,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       if (!hazard && z<51) glows.add(obj.position.x,obj.position.y,-z-.28,2.54)
       obj.visible=true
     }
-    for(;g<gates.length;g++)gates[g].visible=false
+    for(;g<gates.length;g++)gates[g].visible=pads[g].visible=false
     glows.end()
     shadows.end()
     for(;a<storms.length;a++) storms[a].visible=false

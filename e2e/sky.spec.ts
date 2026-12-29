@@ -86,18 +86,23 @@ test("急降下と着地直前の先行入力、連続の左右移動",()=>{
   expect(r.velocity).toBeGreaterThan(0)
 })
 
+// Follow the telegraphed line, jumping for selected gates at the apex.
+// A cloud on another branch is not a cue to jump.
+function follow(game:SkyRace, high:boolean, dt:number){
+  const items=game.items.slice(game.next,game.next+8)
+  const route=items.filter(o=>o.kind!=="cloud" && (high || o.kind!=="ring" || !items.some(s=>s.z===o.z && s.kind==="star")))
+  const goal=route[0]
+  if(goal && goal.z-game.distance<game.speed*.27 && goal.lane!==game.lane) game.act(goal.lane<game.lane?"left":"right")
+  if(route.some(o=>o.kind==="ring" && o.z-game.distance<game.speed*.375))game.act("jump")
+  game.advance(dt)
+}
+
 test("金の輪を狙えば星の道だけを走るより高得点になる",()=>{
   for(let course=0;course<3;course++){
     const run=(high:boolean)=>{
       const game=new SkyRace(course,()=>{})
       game.status="running"
-      for(let i=0;i<2400 && game.status==="running";i++){
-        const items=game.items.slice(game.next,game.next+8)
-        const goal=items.find(o=>o.kind!=="cloud" && (high || o.kind!=="ring" || !items.some(s=>s.z===o.z && s.kind==="star")))
-        if(goal && goal.z-game.distance<game.speed*.27 && goal.lane!==game.lane)game.act(goal.lane<game.lane?"left":"right")
-        if(items.some(o=>o.kind==="cloud" && o.lane===game.lane && o.z-game.distance<game.speed*.375))game.act("jump")
-        game.advance(1/30)
-      }
+      for(let i=0;i<2400 && game.status==="running";i++)follow(game,high,1/30)
       expect(game.status).toBe("won")
       expect(game.lives).toBe(3)
       return game
@@ -113,12 +118,27 @@ test("エンドレスは道が変化し、走り続けても古い区間を保�
   const r=new SkyRace(0,()=>{},true,1234)
   expect(r.items).not.toEqual(new SkyRace(0,()=>{},true,8888).items)
   r.status="running"
-  r.lives=999
-  r.advance(300)
+  let peak=0
+  for(let i=0;i<9000;i++){
+    follow(r,true,1/30)
+    peak=Math.max(peak,r.items.length)
+  }
   expect(r.distance).toBeGreaterThan(6000)
   expect(r.status).toBe("running")
-  expect(r.items.length).toBeLessThan(190)
+  expect(peak).toBeLessThan(190)
   expect(r.items[r.next].z).toBeGreaterThan(r.distance)
+})
+
+test("序盤に無敵になっても同じレーンに居続けると完走できない",()=>{
+  for(let course=0;course<3;course++) for(const lane of [-1,0,1]){
+    const r=new SkyRace(course,()=>{})
+    r.status="running"
+    for(let i=0;i<400 && r.distance<67;i++)follow(r,false,1/30)
+    expect(r.turbo).toBeGreaterThan(0)
+    if(lane!==0) r.act(lane<0?"left":"right")
+    r.advance(60)
+    expect(r.status).toBe("lost")
+  }
 })
 
 test.use({launchOptions:{args:["--enable-unsafe-swiftshader"]}})

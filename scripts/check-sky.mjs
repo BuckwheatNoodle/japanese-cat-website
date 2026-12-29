@@ -5,7 +5,7 @@ await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]})
 try {
  for (const [key,width,height] of [["phone",390,844],["pc",1280,800],["small",320,690],["wide",844,390]]) {
-   const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:key==="phone"?2:1,locale:"ja-JP",reducedMotion:key==="pc"||key==="phone"?"no-preference":"reduce"})
+   const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:key==="phone"?1.5:1,locale:"ja-JP",reducedMotion:key==="pc"||key==="phone"?"no-preference":"reduce"})
    p.setDefaultTimeout(30000)
    p.on("pageerror",e=>console.error(e.message.slice(0,180)))
    p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,220))})

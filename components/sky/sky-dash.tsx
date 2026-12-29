@@ -15,7 +15,7 @@ type Props = { onBack: () => void; onHome: () => void }
 
 function snapshot(r: SkyRace) {
   return { status: r.status, score: r.score, hearts: r.lives, chain: r.chain, stars: r.stars,
-    combo:r.combo, peak:r.maxCombo, multiplier:r.multiplier, rings:r.rings, perfects:r.perfects,
+    takeoff:r.takeoff, combo:r.combo, peak:r.maxCombo, multiplier:r.multiplier, rings:r.rings, perfects:r.perfects,
     endless:r.endless, sector:r.sector, turbo: r.turbo, meters: Math.floor(r.distance), lane: r.lane }
 }
 
@@ -310,17 +310,17 @@ export function SkyDash({ onBack, onHome }: Props) {
         <b>{hud.combo}</b> コンボ <strong>×{hud.multiplier}</strong>
       </div>}
       <p className={css.message} data-bonus={note.includes("+")} role="status">{note || hint}</p>
-      <div className={css.controls}>
+      <div className={css.controls} data-takeoff={hud.takeoff}>
         {(["left","jump","right"] as const).map((a,i)=>
           <button type="button" key={a} aria-label={["左へ","ジャンプ","右へ"][i]}
             onPointerDown={e=>{ if(e.button===0) move(a) }} onClick={e=>{if(!e.detail)move(a)}}>
-            {a==="jump"?<><ArrowUp/>ジャンプ</>:a==="left"?<ArrowLeft/>:<ArrowRight/>}
+            {a==="jump"?<><ArrowUp/>{hud.takeoff?"今ジャンプ！":"ジャンプ"}</>:a==="left"?<ArrowLeft/>:<ArrowRight/>}
           </button>)}
       </div>
     </> : <div className={paused?css.problem:css.dock} data-result={!paused}>
       {!paused && record && saved && <strong className={css.name}><Trophy size={15}/> 自己ベスト！</strong>}
       <h2 aria-live="polite">{paused?"ひとやすみ":title}</h2>
-      {paused ? <p>左右で移動、タップか上でジャンプ<br/>下で急降下。空中でも左右に動けるよ<br/>金の輪はジャンプの頂点で高得点！</p> :
+      {paused ? <p>左右で移動、タップか上でジャンプ<br/>下で急降下。空中でも左右に動けるよ<br/>金の輪は矢印で飛んで高得点！<br/>星を8個つなぐごとに得点アップ</p> :
         <>
           <p className={css.stats}><Star size={16} fill="#ffcf45"/>{hud.score}点 ・ 最大{hud.peak}コンボ ・ 輪{hud.rings}個</p>
           <p className={css.goal}>{hud.endless ? "次のステージまで "+(400*hud.sector-hud.meters)+" m" :

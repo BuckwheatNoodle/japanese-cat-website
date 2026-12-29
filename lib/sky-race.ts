@@ -16,7 +16,7 @@ export const medals = [15000,23000,34000]
 // Four beats per section. Lowercase is an open trail, uppercase narrows
 // to one lane. + is a fork, ^ a hurdle, ~ a slalom, * a recovery.
 const charts = [
-  ["c+ r C l", "l+ c~ R r*", "r+ c L c^", "l~ C r+ c*", "R c L c^"],
+  ["c+ r C l", "l+ c~ R c*", "r+ c L c^", "l~ C r+ c*", "R c L c^"],
   ["c+ L c~ R", "r^ C l+ L", "c~ r+ c* L", "L r C r^",
    "r+ L l~ C", "l^ c* R c+", "r~ C l+ R", "L c^ c R"],
   ["c+ R l~ C", "r^ L c+ R", "l~ C r^ l*", "L r+ C l^", "r~ R c+ L",
@@ -92,6 +92,15 @@ export class SkyRace {
   perfects=0
   bonus=0
   status:"ready"|"running"|"paused"|"won"|"lost"="ready"
+  get takeoff(){
+    for(let i=this.next;i<this.items.length;i++){
+      const item=this.items[i], seconds=(item.z-this.distance)/this.speed
+      if(seconds>.59) break
+      if(item.kind==="ring" && seconds>.21 && this.jump===0) return true
+    }
+    return false
+  }
+
   private buffer=0
   private inputFrom=0
   private slide=0
