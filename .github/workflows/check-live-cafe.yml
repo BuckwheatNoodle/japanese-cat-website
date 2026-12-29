@@ -1,0 +1,73 @@
+name: Verify published cafe
+on:
+  push:
+    branches: [codex/miyuki-soda-cafe]
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+      - run: npx playwright install --only-shell chromium
+      - name: Check the public Pages URL in fresh browser contexts
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium, expect } from "@playwright/test"
+          const site = "https://buckwheatnoodle.github.io/japanese-cat-website/"
+          const browser = await chromium.launch()
+          try {
+            for (const [width,height] of [[390,844],[1366,900]]) {
+              const page = await browser.newPage({viewport:{width,height},locale:"ja-JP",timezoneId:"Asia/Tokyo"})
+              page.setDefaultTimeout(15000)
+              const errors = []
+              page.on("pageerror", () => errors.push("page error"))
+              page.on("response", response => {
+                if (response.url().startsWith(site) && response.status() >= 400) errors.push(response.status() + " " + new URL(response.url()).pathname)
+              })
+              const response = await page.goto(site, {waitUntil:"domcontentloaded"})
+              expect(response.status()).toBe(200)
+              await page.getByTestId("home-content").waitFor()
+              const family = page.locator('img[src$="/cafe/family.webp"]')
+              await family.waitFor()
+              await family.evaluate(img => img.decode())
+              await page.getByRole("button",{name:"キキをなでる"}).click()
+              await page.getByText("にゃっ。見つかった！").waitFor()
+              console.log(width, "home, cover, pet OK")
+              await page.getByRole("button", {name:/旅する絵はがき/}).click()
+              await page.getByRole("button",{name:"4ピース",exact:true}).click()
+              await page.getByRole("button",{name:/さくらの坂道で遊ぶ/}).click()
+              const board = page.getByTestId("trip-board")
+              await board.locator("img").evaluate(img => img.decode())
+              for (let i = 0; i < 3; i++) {
+                await page.getByRole("button", {name:"ヒント"}).click()
+                const tiles = board.locator('[data-hint="true"]')
+                await tiles.first().click()
+                await tiles.last().click()
+              }
+              await page.getByRole("button",{name:"絵はがきを保存"}).waitFor()
+              console.log(width, "puzzle and letter OK")
+              await page.getByTestId("game-back-button").click()
+              await expect(page.getByTestId("game-card")).toHaveCount(8)
+              await page.getByTestId("game-card").filter({hasText:"三匹のソーダ屋さん"}).click()
+              await page.locator("#soda-title").waitFor()
+              await page.getByRole("button",{name:"ミルク",exact:true}).click()
+              await expect(page.getByRole("button",{name:"ミルク",exact:true})).toHaveAttribute("aria-pressed","true")
+              expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+              await page.getByTestId("tab-home").click()
+              await page.reload({waitUntil:"domcontentloaded"})
+              await page.getByRole("button",{name:/手紙 1 \/ 6/}).waitFor()
+              await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 25000 })
+              expect(errors).toEqual([])
+              console.log(width, "8 games, soda, saved postcard, online service worker OK")
+              await page.close()
+            }
+          } finally { await browser.close() }
+          JS
