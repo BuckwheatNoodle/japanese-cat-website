@@ -127,3 +127,44 @@
   .meter strong { font-size:.8rem; }
   .links button { padding:5px; }
 }
+
+.modes { display:grid; grid-template-columns:1.12fr 1fr; gap:9px; }
+.modes .start { flex-direction:column; padding:4px 0 5px; gap:2px; line-height:1.1; font-size:clamp(1rem,4.6vw,1.36rem); }
+.modes span { display:flex; align-items:center; gap:4px; }
+.modes .start:last-child {
+  font-size:clamp(.87rem,3.9vw,1.17rem);
+  border-color:#95f4ff;
+  background:linear-gradient(#35cfd2,#069cae 48%,#0486a4 50%,#019caa);
+  text-shadow:0 2px #006483; box-shadow:0 5px #155575,0 7px 12px #3c639433;
+}
+.modes small { font-size:clamp(.61rem,2.65vw,.76rem); text-shadow:0 1px #48324aad; }
+.distance { display:flex; align-items:center; justify-content:center; gap:3px; font-size:.69rem; line-height:1.1; }
+.combo {
+  position:absolute; top:calc(var(--edge) + 103px); left:50%; transform:translateX(-50%) skewX(-7deg);
+  display:flex; gap:4px; align-items:center; font-size:.8rem; color:#582780; white-space:nowrap;
+  text-shadow:0 2px white,0 -2px white,2px 0 white,-2px 0 white,0 3px 6px #59377066;
+  pointer-events:none; font-variant-numeric:tabular-nums;
+}
+.combo b { font-size:1.46rem; }
+.combo strong { background:#692b98; color:white; text-shadow:none; padding:0 6px; border:2px solid white; border-radius:14px; }
+.combo[data-tier="4"] strong { background:#d82a57; }
+.message[data-bonus="true"] { color:#fff8bb; background:#922865; border-color:#ffdb70; font-size:1rem; }
+.dock[data-result=true] { gap:8px; }
+.dock .stats { font-size:clamp(.76rem,3.2vw,1rem); }
+.dock .goal { color:#773964; }
+.controls button:active { box-shadow:0 2px #fff,0 0 15px 5px #ffeb99; transform:translateY(2px); }
+@media(max-height:570px) and (orientation:landscape){
+  .combo { top:calc(var(--edge) + 37px); left:85px; transform:skewX(-7deg); }
+  .modes .start { font-size:.9rem; }
+  .modes .start:last-child { font-size:.8rem; }
+  .modes small { font-size:.63rem; }
+  .message[data-bonus="true"] { font-size:.74rem; }
+  .dock[data-result=true] { gap:5px; }
+}
+@media(max-width:365px){
+  .meter span svg { width:14px; }
+  .meter { padding:5px 8px; }
+  .meter strong { font-size:.82rem; }
+  .message { font-size:.78rem; }
+  .dock .goal { font-size:.66rem; }
+}

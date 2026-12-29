@@ -2,7 +2,10 @@ import type { Effect } from "@/lib/sky-race"
 
 // Short, non-musical effects. One shared context, unlocked by a user gesture.
 const sounds: Record<Effect,[number,number,number,OscillatorType]> = {
-  turn: [220,430,.07,"sine"],
+  turn: [260,510,.065,"sine"],
+  dive: [740,124,.135,"triangle"],
+  ring: [550,1850,.29,"sine"],
+  perfect: [810,2620,.34,"sine"],
   jump: [340,1060,.22,"sine"],
   star: [1510,2060,.11,"sine"],
   heal: [640,1520,.29,"triangle"],
@@ -20,15 +23,16 @@ export class SkyAudio {
       if (this.context.state === "suspended") void this.context.resume().catch(()=>{})
     } catch { /* Audio is optional on restricted devices. */ }
   }
-  play(effect: Effect) {
+  play(effect: Effect, combo=0) {
     const ctx = this.context
     if (!this.gain || !ctx || ctx.state !== "running") return
     const [from,to,duration,type] = sounds[effect]
     const source = ctx.createOscillator(), volume = ctx.createGain()
     const now = ctx.currentTime
     source.type = type
-    source.frequency.setValueAtTime(from,now)
-    source.frequency.exponentialRampToValueAtTime(to,now+duration)
+    const rise=effect==="star"?.76+Math.min(24,combo)*.016:1
+    source.frequency.setValueAtTime(from*rise,now)
+    source.frequency.exponentialRampToValueAtTime(to*rise,now+duration)
     volume.gain.setValueAtTime(0,now)
     volume.gain.linearRampToValueAtTime(.115*this.gain,now+.008)
     volume.gain.exponentialRampToValueAtTime(.0001,now+duration)

@@ -4,6 +4,7 @@ import { rider } from "./rider"
 import { group, models } from "./models"
 import { landscape } from "./landscape"
 import { runway, wake } from "./runway"
+import { enamel } from "./plush"
 import { barrier } from "./barrier"
 import { effects } from "./light"
 
@@ -14,7 +15,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(48, 1, .15, 135)
   const { ball, mesh, star, storm, heartGeo } = models()
-  const { fog, length } = race.track
+  const { fog } = race.track
   scene.fog = new T.Fog(fog, 27, 82)
   const light = new T.DirectionalLight(0xfff0d6, 2.05)
   light.position.set(-6,10,5)
@@ -29,6 +30,24 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const backdrop=landscape(scene,race.course)
   const {glows,shadows,flecks}=effects(scene)
   const pickups = Array.from({length:20},()=>mesh(scene,star,"#ffbf17",0,0,0,.61))
+  // Pink centres and wings distinguish jump targets from magnetic stars.
+  const hoop=new T.TorusGeometry(.93,.103,12,48)
+  const gold=enamel("#ffb600")
+  const jewel=enamel("#ff327c")
+  const gates=Array.from({length:6},()=>{
+    const gate=group(scene)
+    gate.add(new T.Mesh(hoop,gold))
+    const core=new T.Mesh(star,jewel)
+    core.scale.setScalar(.55)
+    gate.add(core)
+    for(const d of [-1,1]){
+      for(let i=0;i<3;i++){
+        const feather=ball(gate,"#fff8de",d*(1.12-.035*i),.22-i*.19,0,.389-i*.053,.109,.091)
+        feather.rotation.z=d*(.57-.41*i)
+      }
+    }
+    return gate
+  })
   const hearts = Array.from({length:3},()=>mesh(scene,heartGeo,"#fc4370",0,0,0,.73))
   const storms = Array.from({length:14},()=>{ const g=group(scene); storm(g); return g })
   const arch = group(scene)
@@ -64,7 +83,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     const travel = statue ? 0 : race.distance
     const lane = statue ? 0 : race.x
     const jump = statue ? 0 : race.jump
-    const bank = statue || reduced ? 0 : (race.lane*laneWidth-lane)/laneWidth
+    const bank = statue || reduced ? 0 : T.MathUtils.clamp((race.lane*laneWidth-lane)/laneWidth,-1,1)
     const curve = (z: number) => reduced ? 0 : 6.6*Math.sin(z*.058 + travel*.038) * Math.min(1,Math.max(0,z-4)**2/1100)
     if (statue) {
       camera.fov = 44
@@ -76,13 +95,18 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       camera.clearViewOffset()
       camera.fov = (portrait ? 62 : 49) + (boost && !reduced ? 5 : 0)
       const depth = portrait ? Math.max(8.6,5.4/aspect) : 7.7
-      camera.position.set(lane*.32, depth*.64+jump*.16,depth)
-      camera.rotation.set(portrait ? -.29 : -.325,0,-bank*.023)
+      camera.position.set(lane*.41, depth*.66+jump*.26,depth)
+      camera.rotation.set(portrait ? -.29 : -.325,0,-bank*.013)
     }
     camera.updateProjectionMatrix()
     player.scale.setScalar(statue ? Math.min(1,aspect*1.82,height < 640 ? .80 : .957) : portrait ? .65 : .62)
     player.position.set(lane,(statue ? .18 : .21)+jump + Math.sin(motion*3.8)*.06,0)
     player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? yaw - .13 + Math.sin(motion*1.4)*.15 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
+    if(!statue && !reduced){
+      const stretch=.046*Math.min(1,Math.abs(race.velocity)/12)
+      player.scale.y*=1+stretch
+      player.scale.x*=1-stretch
+    }
     player.visible = boost || !race.shield || reduced || statue || Math.sin(time*25) > -.35
     pose(motion, bank, boost)
     showBarrier(player.position,boost?race.turbo:0,reduced)
@@ -92,12 +116,22 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     flecks(motion,travel,statue,aspect)
     glows.start()
     shadows.start()
-    let a=0,b=0,c=0
+    let a=0,b=0,c=0,g=0
     if(!statue) for (let i=race.next; i<race.items.length; i++) {
       const item = race.items[i]
       const z = item.z - travel
       if (z>64) break
       const hazard=item.kind==="cloud"
+      if(item.kind==="ring"){
+        const gate=gates[g++]
+        gate.visible=true
+        gate.position.set(curve(z)+item.lane*laneWidth,3.18+.073*Math.cos(motion*4),-z)
+        gate.rotation.z=.1*Math.sin(motion*4)
+        gate.children[1].rotation.y=.48*Math.sin(motion*5)
+        gate.scale.setScalar(1-T.MathUtils.smoothstep(z,40,63))
+        if(z<43) glows.add(gate.position.x,gate.position.y,-z-.26,3.1)
+        continue
+      }
       const obj=hazard?storms[a++]:item.kind==="star"?pickups[b++]:hearts[c++]
       const x=curve(z)+item.lane*laneWidth
       const magnet = !hazard && boost ? Math.max(0,1-z/9) : 0
@@ -108,13 +142,15 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       if (!hazard && z<51) glows.add(obj.position.x,obj.position.y,-z-.28,2.54)
       obj.visible=true
     }
+    for(;g<gates.length;g++)gates[g].visible=false
     glows.end()
     shadows.end()
     for(;a<storms.length;a++) storms[a].visible=false
     for(;b<pickups.length;b++) pickups[b].visible=false
     for(;c<hearts.length;c++) hearts[c].visible=false
-    arch.visible=!statue && length-travel<67
-    arch.position.set(curve(length-travel),0,travel-length)
+    const remaining=race.track.length-travel
+    arch.visible=!race.endless && !statue && remaining<67
+    if (arch.visible) arch.position.set(curve(remaining),0,-remaining)
     flicker.forEach((obj,i)=>{
       const cycle=(motion*1.5+i*.137)%1
       obj.visible=statue||(!reduced&&(boost||burst>0))
