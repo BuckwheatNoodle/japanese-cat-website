@@ -4,6 +4,7 @@ import { rider } from "./rider"
 import { group, models } from "./models"
 import { landscape } from "./landscape"
 import { runway, wake } from "./runway"
+import { barrier } from "./barrier"
 import { effects } from "./light"
 
 const tau = Math.PI * 2
@@ -22,6 +23,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   scene.add(new T.HemisphereLight(0xfffafa,0xe2c4e4,1.72),light,rim)
   const player = group(scene)
   const pose = rider(player,pilot,race.course)
+  const showBarrier=barrier(scene)
   const roadSurface=runway(scene,race.course)
   const trail=wake(scene)
   const backdrop=landscape(scene,race.course)
@@ -81,8 +83,9 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     player.scale.setScalar(statue ? Math.min(1,aspect*1.82,height < 640 ? .80 : .957) : portrait ? .65 : .62)
     player.position.set(lane,(statue ? .18 : .21)+jump + Math.sin(motion*3.8)*.06,0)
     player.rotation.set(statue ? -.04 : -.09 + race.velocity*.014,statue ? yaw - .13 + Math.sin(motion*1.4)*.15 : Math.PI-bank*.23,-bank*.25 + Math.sin(motion*2.4)*.04)
-    player.visible = !race.shield || reduced || statue || Math.sin(time*25) > -.35
+    player.visible = boost || !race.shield || reduced || statue || Math.sin(time*25) > -.35
     pose(motion, bank, boost)
+    showBarrier(player.position,boost?race.turbo:0,reduced)
     roadSurface(curve,travel,lane,jump,boost,!statue)
     trail(lane,jump,travel,motion,boost,!statue)
     backdrop(curve,travel,motion,statue,aspect)
@@ -115,10 +118,14 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     flicker.forEach((obj,i)=>{
       const cycle=(motion*1.5+i*.137)%1
       obj.visible=statue||(!reduced&&(boost||burst>0))
-      const size = (statue?.104:.083)*Math.sin(Math.PI*cycle)
+      const size = (boost ? .159 : statue ? .104 : .083)*Math.sin(Math.PI*cycle)
       obj.scale.setScalar(size)
       const angle=i*tau/15+motion*.36
       obj.position.set(lane+Math.cos(angle)*(statue?1.92:1.1+cycle),jump+(statue?1.9:1.1)+Math.sin(angle)*(statue?1.73:1.1),statue?cycle*1.42:cycle*1.7-.7)
+      if(boost) {
+        const a=i*tau/15+motion*.97
+        obj.position.set(lane+1.69*Math.cos(a),player.position.y+1.23+1.73*Math.sin(a),.57)
+      }
       obj.rotation.z=motion*2
     })
     renderer.render(scene,camera)
