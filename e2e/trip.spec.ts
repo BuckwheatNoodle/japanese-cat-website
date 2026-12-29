@@ -59,7 +59,7 @@ test("絵はがきを完成し、保存して手紙を読み返す", async ({ pa
   await page.getByRole("button", {name: /さくらの坂道の手紙を読む/}).click()
   await expect(page.getByText("かごの中に、花びらが一枚。")).toBeVisible()
   await page.getByTestId("game-back-button").click()
-  await expect(page.getByTestId("game-card")).toHaveCount(9)
+  await expect(page.getByTestId("game-card")).toHaveCount(12)
   await page.getByTestId("tab-home").click()
   await expect(page.getByRole("button", {name: /手紙 1 \/ 6/})).toBeVisible()
 })
