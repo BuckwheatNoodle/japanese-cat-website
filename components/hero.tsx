@@ -129,8 +129,6 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, on
           onNavigate={onNavigate}
         />
       </div>
-
-
     </section>
   )
 }

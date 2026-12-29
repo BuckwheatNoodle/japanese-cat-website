@@ -106,44 +106,48 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
             <Image src={assetPath(["/cafe/tora.webp", "/cafe/kiki.webp", "/cafe/fuwa.webp"][round])} alt="" width={72} height={72} />
             <p><strong>{guest.name}</strong>{served ? guest.thanks : guest.line}</p>
           </div>
-          <div className={css.counter}>
-            <div className={css.glass} key={menuId(draft)}><SodaGlass recipe={draft} /></div>
-            <div className={css.ticket}>
-              <h3>{served ? "注文どおり！" : "ご注文メモ"}</h3>
-              <dl>
-                {layers.map((key) => (
-                  <div key={key}>
-                    <dt>{titles[key]}</dt>
-                    <dd>{orderClue(order, key, round, hint || served)}</dd>
+          <div className={css.workspace}>
+            <div className={css.counter}>
+              <div className={css.glass} key={menuId(draft)}><SodaGlass recipe={draft} /></div>
+              <div className={css.ticket}>
+                <h3>{served ? "注文どおり！" : "ご注文メモ"}</h3>
+                <dl>
+                  {layers.map((key) => (
+                    <div key={key}>
+                      <dt>{titles[key]}</dt>
+                      <dd>{orderClue(order, key, round, hint || served)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+            <div className={css.controls}>
+              {served ? (
+                <div className={css.result}>
+                  <strong role="status">{stars[round]}つ星の一杯！</strong>
+                  <button type="button" className={css.primary} data-cue="tap" onClick={next}>次の注文へ <ArrowRight size={18} /></button>
+                </div>
+              ) : (
+                <>
+                  <div className={css.hints}>
+                    <span><Star size={16} fill="currentColor" /> この一杯は星{points(misses, hint)}つ</span>
+                    {round > 0 && (
+                      <button type="button" disabled={hint} onClick={() => setHint(true)}>
+                        <Lightbulb size={16} />{hint ? "材料名を表示中" : "材料名を見る" + (points(misses, hint) > 1 ? "（★−1）" : "")}
+                      </button>
+                    )}
                   </div>
-                ))}
-              </dl>
+                  <IngredientPicker recipe={draft} onChange={(recipe) => {
+                    if (menuId(recipe) !== menuId(draft)) setFeedback("")
+                    setDraft(recipe)
+                  }} />
+                  <p role="status" className={css.feedback}>{feedback || "メモに合わせて、材料を選んでね。"}</p>
+                  <button type="button" data-cue={mismatches(draft, order).length ? "soft" : "shine"} className={css.primary} aria-disabled={Boolean(feedback)} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
+                  <p className={css.rules}>一杯につき星3つからスタート。お直しやヒントで星が1つ減るよ。何度やり直しても最後の星は残るよ。</p>
+                </>
+              )}
             </div>
           </div>
-          {served ? (
-            <div className={css.result}>
-              <strong role="status">{stars[round]}つ星の一杯！</strong>
-              <button type="button" className={css.primary} data-cue="tap" onClick={next}>次の注文へ <ArrowRight size={18} /></button>
-            </div>
-          ) : (
-            <>
-              <div className={css.hints}>
-                <span><Star size={16} fill="currentColor" /> この一杯は星{points(misses, hint)}つ</span>
-                {round > 0 && (
-                  <button type="button" disabled={hint} onClick={() => setHint(true)}>
-                    <Lightbulb size={16} />{hint ? "材料名を表示中" : "材料名を見る" + (points(misses, hint) > 1 ? "（★−1）" : "")}
-                  </button>
-                )}
-              </div>
-              <IngredientPicker recipe={draft} onChange={(recipe) => {
-                if (menuId(recipe) !== menuId(draft)) setFeedback("")
-                setDraft(recipe)
-              }} />
-              <p role="status" className={css.feedback}>{feedback || "メモに合わせて、材料を選んでね。"}</p>
-              <button type="button" data-cue={mismatches(draft, order).length ? "soft" : "shine"} className={css.primary} aria-disabled={Boolean(feedback)} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
-              <p className={css.rules}>一杯につき星3つからスタート。お直しやヒントで星が1つ減るよ。何度やり直しても最後の星は残るよ。</p>
-            </>
-          )}
         </>
       )}
     </section>

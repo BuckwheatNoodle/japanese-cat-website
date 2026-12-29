@@ -3,8 +3,7 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, PawPrint, Sparkles, Trophy, WandSparkles } from "lucide-react"
-import { useSkin } from "@/components/skin-provider"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, PawPrint, WandSparkles } from "lucide-react"
 import { assetPath } from "@/lib/utils"
 
 const SodaGame = dynamic(() => import("./soda-game").then((m) => m.SodaGame), { loading: () => <p role="status">カフェの開店準備中…</p> })
@@ -23,7 +22,6 @@ type GameDef = {
   icon: React.ElementType
   tone: "coral" | "mint" | "butter" | "lavender" | "blush"
   component: React.ComponentType | null
-  artKey: string
   artSrc?: string
 }
 
@@ -36,7 +34,6 @@ const GAMES: GameDef[] = [
     icon: PawPrint,
     tone: "coral",
     component: CatGame,
-    artKey: "rescue",
   },
   {
     id: "soda",
@@ -46,8 +43,6 @@ const GAMES: GameDef[] = [
     icon: ChefHat,
     tone: "mint",
     component: null,
-    artKey: "soda",
-    artSrc: "/content/room/items/table-creamsoda.webp",
   },
   {
     id: "quiz",
@@ -57,7 +52,6 @@ const GAMES: GameDef[] = [
     icon: BrainCircuit,
     tone: "mint",
     component: CatQuiz,
-    artKey: "quiz",
   },
   {
     id: "breed",
@@ -67,7 +61,6 @@ const GAMES: GameDef[] = [
     icon: Camera,
     tone: "butter",
     component: CatBreedQuiz,
-    artKey: "breed",
   },
   {
     id: "memory",
@@ -77,7 +70,6 @@ const GAMES: GameDef[] = [
     icon: Layers,
     tone: "lavender",
     component: CatMemoryGame,
-    artKey: "memory",
   },
   {
     id: "simon",
@@ -87,7 +79,6 @@ const GAMES: GameDef[] = [
     icon: Lightbulb,
     tone: "blush",
     component: CatSimonGame,
-    artKey: "simon",
   },
   {
     id: "naokun-transform",
@@ -97,7 +88,6 @@ const GAMES: GameDef[] = [
     icon: WandSparkles,
     tone: "mint",
     component: NaokunTransformGame,
-    artKey: "rescue",
     artSrc: "/content/collections/naokun/poop-cloud.webp",
   },
 ]
@@ -110,7 +100,6 @@ type GamesHubProps = {
 }
 
 export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
-  const { skin } = useSkin()
   const [localGame, setSelectedGame] = useState<string | null>(null)
   const selectedGame = sodaOpen ? "soda" : localGame
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -157,19 +146,13 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
     <section className="feature-screen games-screen" aria-labelledby="games-title">
       <div className="screen-hero screen-hero-games">
         <div>
-          <p className="screen-kicker">CAT CAFE GAMES</p>
+          <p className="screen-kicker">{GAMES.length}つのゲーム</p>
           <h2 id="games-title">ゲーム攻略室</h2>
-          <p>ねこを助けたり、なぞなぞを解いたり。<br />今日はどの遊びにする？</p>
+          <p>今日はどれで遊ぶ？</p>
         </div>
         <div className="screen-hero-cat" aria-hidden="true">
           <Image src={assetPath("/cafe/games.webp")} alt="" fill sizes="120px" />
         </div>
-      </div>
-
-      <div className="game-hub-summary" aria-label="ゲームの特徴">
-        <span><Sparkles aria-hidden="true" /><strong>{GAMES.length}</strong>競技</span>
-        <span><Trophy aria-hidden="true" />ベスト記録</span>
-        <span><PawPrint aria-hidden="true" />3段階の難易度</span>
       </div>
 
       <div className="game-list-grid">
@@ -187,11 +170,10 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
               onClick={() => selectGame(game.id)}
             >
               <span className="game-choice-art" aria-hidden="true">
-                <Image src={game.artSrc ? assetPath(game.artSrc) : skin.assets.gameCards[game.artKey]} alt="" fill sizes="(max-width: 559px) 120px, 280px" />
+                <Image src={assetPath(game.artSrc ?? "/cafe/game-" + game.id + ".webp")} alt="" fill sizes="(max-width: 559px) 120px, 280px" />
                 <span className="game-choice-icon"><Icon /></span>
               </span>
               <span className="game-choice-copy">
-                {game.id === "rescue" && <em>反射神経</em>}
                 <strong>{game.title}</strong>
                 <span>{game.description}</span>
                 <span className="game-choice-detail">{game.detail}</span>

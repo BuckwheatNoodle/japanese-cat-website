@@ -6,7 +6,7 @@ await mkdir(dir, { recursive: true })
 const browser = await chromium.launch()
 try {
   for (const [device, width, height] of [["phone",390,844], ["pc",1366,900], ["small",320,700]]) {
-    const page = await browser.newPage({ viewport:{ width, height }, locale: "ja-JP", timezoneId: "Asia/Tokyo", reducedMotion: "reduce", serviceWorkers: "block" })
+    const page = await browser.newPage({ viewport:{ width, height }, locale: "ja-JP", timezoneId: "Asia/Tokyo", reducedMotion: "reduce" })
     await page.route("**/*", route => new URL(route.request().url()).origin === "http://127.0.0.1:3030" ? route.continue() : route.abort())
     async function capture(name) {
       await page.evaluate(async () => {
@@ -25,7 +25,7 @@ try {
       await capture("games")
       await page.getByTestId("game-card").filter({hasText:"三匹のソーダ屋さん"}).click()
       await page.locator("#soda-title").waitFor()
-      await page.locator("#soda-title").evaluate(el => el.scrollIntoView())
+      await page.locator("#soda-title").evaluate(el => el.closest("section").scrollIntoView())
       await capture("soda")
     }
     await page.close()

@@ -24,6 +24,10 @@ test("画面幅を変えても表紙とアイコンが収まる", async ({ page 
   await page.goto("/")
   const home = page.getByTestId("home-content")
   await expect(home).toBeVisible()
+  await expect.poll(() => page.evaluate(async () => {
+    const rounded = await document.fonts.load('800 32px "Cafe Rounded"', '美雪')
+    return rounded.length
+  })).toBeGreaterThan(0)
   for (const width of [320, 390, 540, 768, 780, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     const layout = await home.evaluate((el) => {
@@ -39,8 +43,18 @@ test("画面幅を変えても表紙とアイコンが収まる", async ({ page 
         clipped: visible.filter((node) => node.scrollWidth > node.clientWidth + 3 && getComputedStyle(node).overflow !== "visible").map(props)
       }
     })
-    console.log("Layout", width, JSON.stringify(layout))
+    expect(layout.boxes.length).toBeGreaterThan(10)
     expect(layout.width).toBe(width)
     expect(layout.clipped).toHaveLength(0)
+  }
+})
+
+test("ゲームの看板イラストが読み込める", async ({ page }) => {
+  await page.goto("/#games")
+  const covers = page.getByTestId("game-card").locator("img")
+  await expect(covers).toHaveCount(7)
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded()
+    await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   }
 })

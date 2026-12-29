@@ -8,7 +8,6 @@ export type TabId = "home" | "games" | "coloring" | "fortune" | "diary"
 type Tab = {
   id: TabId
   label: string
-
   testId: string
 }
 
@@ -26,7 +25,6 @@ type BottomTabsProps = {
 }
 
 export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
-
   return (
     <nav data-testid="bottom-tabs" className="bottom-tabs" aria-label="メインメニュー">
       <div className="bottom-tabs-inner">

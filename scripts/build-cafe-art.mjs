@@ -12,3 +12,11 @@ for (const [index, name] of names.entries()) {
   await sharp("art/cafe-toys.png").extract({ left, top, width: 400, height: 400 })
     .resize(240).webp({ quality: 88 }).toFile(target + "/" + name + ".webp")
 }
+
+const games = ["rescue", "soda", "quiz", "breed", "memory", "simon"]
+for (const [index, id] of games.entries()) {
+  const left = (index % 3) * 512
+  const top = Math.floor(index / 3) * 512
+  await sharp("art/cafe-games.png").extract({ left, top, width: 512, height: 512 })
+    .resize(400).webp({ quality: 88 }).toFile(target + "/game-" + id + ".webp")
+}

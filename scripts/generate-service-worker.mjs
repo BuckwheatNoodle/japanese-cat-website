@@ -39,7 +39,7 @@ function isCoreAsset(relativePath) {
   if (relativePath.startsWith("pwa/")) return true
 
   if (relativePath.startsWith("_next/static/")) {
-    return /\.(?:js|css|woff2?|json)$/i.test(relativePath) && !relativePath.endsWith(".map")
+    return /\.(?:js|css|ttf|woff2?|json)$/i.test(relativePath) && !relativePath.endsWith(".map")
   }
 
   if (/^skins\/cream-soda\/(?:footer-trim-cropped)\.webp$/i.test(relativePath)) {

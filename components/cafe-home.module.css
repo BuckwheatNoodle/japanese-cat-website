@@ -93,7 +93,7 @@
 
 .pat { font-size: .86rem; color: var(--skin-coral-ink); }
 .pat b { border-radius: 20px; background: #fff; padding: 3px 10px; }
-.welcome h2 { font-size: clamp(2rem, 4.15vw, 3.5rem); line-height: 1.18; font-weight: 900; letter-spacing: .025em; }
+.welcome h2 { font-size: clamp(1.85rem, 3.82vw, 3.12rem); line-height: 1.18; font-weight: 900; letter-spacing: .025em; }
 .welcome em { font-style: normal; color: var(--skin-coral-ink); }
 .welcome h2 svg { display: inline-block; transform: rotate(22deg); width: .73em; height: .73em; color: var(--skin-coral); margin-left: .14em; }
 
