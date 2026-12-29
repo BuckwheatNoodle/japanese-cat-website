@@ -66,6 +66,81 @@ test("星7個で無敵になり、一時停止を除く4秒後に解除される
   expect(game.turbo).toBe(0)
 })
 
+test("急降下と着地直前の先行入力、連続の左右移動",()=>{
+  const r=new SkyRace(0,()=>{})
+  r.status="running"
+  r.act("left")
+  r.advance(.06)
+  expect(r.x).toBeLessThan(-1.5)
+  r.act("right")
+  r.act("right")
+  r.advance(.19)
+  expect(r.x).toBe(2.55)
+  r.act("jump")
+  r.advance(.18)
+  r.act("dive")
+  r.advance(.07)
+  expect(r.jump).toBeGreaterThan(0)
+  r.act("jump")
+  r.advance(.11)
+  expect(r.velocity).toBeGreaterThan(0)
+})
+
+// Follow the telegraphed line, jumping for selected gates at the apex.
+// A cloud on another branch is not a cue to jump.
+function follow(game:SkyRace, high:boolean, dt:number){
+  const items=game.items.slice(game.next,game.next+8)
+  const route=items.filter(o=>o.kind!=="cloud" && (high || o.kind!=="ring" || !items.some(s=>s.z===o.z && s.kind==="star")))
+  const goal=route[0]
+  if(goal && goal.z-game.distance<game.speed*.27 && goal.lane!==game.lane) game.act(goal.lane<game.lane?"left":"right")
+  if(route.some(o=>o.kind==="ring" && o.z-game.distance<game.speed*.375))game.act("jump")
+  game.advance(dt)
+}
+
+test("金の輪を狙えば星の道だけを走るより高得点になる",()=>{
+  for(let course=0;course<3;course++){
+    const run=(high:boolean)=>{
+      const game=new SkyRace(course,()=>{})
+      game.status="running"
+      for(let i=0;i<2400 && game.status==="running";i++)follow(game,high,1/30)
+      expect(game.status).toBe("won")
+      expect(game.lives).toBe(3)
+      return game
+    }
+    const safe=run(false), high=run(true)
+    expect(high.score).toBeGreaterThan(safe.score)
+    expect(high.perfects).toBe(high.items.filter(o=>o.kind==="ring").length)
+    expect(high.multiplier).toBe(4)
+  }
+})
+
+test("エンドレスは道が変化し、走り続けても古い区間を保持しない",()=>{
+  const r=new SkyRace(0,()=>{},true,1234)
+  expect(r.items).not.toEqual(new SkyRace(0,()=>{},true,8888).items)
+  r.status="running"
+  let peak=0
+  for(let i=0;i<9000;i++){
+    follow(r,true,1/30)
+    peak=Math.max(peak,r.items.length)
+  }
+  expect(r.distance).toBeGreaterThan(6000)
+  expect(r.status).toBe("running")
+  expect(peak).toBeLessThan(190)
+  expect(r.items[r.next].z).toBeGreaterThan(r.distance)
+})
+
+test("序盤に無敵になっても同じレーンに居続けると完走できない",()=>{
+  for(let course=0;course<3;course++) for(const lane of [-1,0,1]){
+    const r=new SkyRace(course,()=>{})
+    r.status="running"
+    for(let i=0;i<400 && r.distance<67;i++)follow(r,false,1/30)
+    expect(r.turbo).toBeGreaterThan(0)
+    if(lane!==0) r.act(lane<0?"left":"right")
+    r.advance(60)
+    expect(r.status).toBe("lost")
+  }
+})
+
 test.use({launchOptions:{args:["--enable-unsafe-swiftshader"]}})
 test("空のコースで相棒選び・移動・一時停止・復帰・一覧", async ({page})=>{
   test.setTimeout(90000)
@@ -86,6 +161,16 @@ test("空のコースで相棒選び・移動・一時停止・復帰・一覧",
   await page.getByRole("button",{name:/いちご夕焼け/}).click()
   await button("スタート").click()
   const game=page.getByTestId("sky-game")
+  const canvas=game.locator("canvas")
+  const rect=await canvas.boundingBox()
+  const x=rect!.width/2,y=rect!.height/2
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x-28,y)
+  await expect(game).toHaveAttribute("data-lane","-1")
+  await page.mouse.move(x+12,y)
+  await expect(game).toHaveAttribute("data-lane","0")
+  await page.mouse.up()
   await button("右へ").click()
   await expect(game).toHaveAttribute("data-lane","1")
   await page.keyboard.press("ArrowLeft")
