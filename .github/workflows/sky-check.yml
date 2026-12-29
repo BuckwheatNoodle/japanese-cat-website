@@ -1,0 +1,22 @@
+name: Check Sky Paws
+on:
+  push:
+    branches: [codex/sky-paws-3d]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - name: Pin Three.js and its types
+        run: |
+          npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --save-exact three@0.180.0
+          npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --save-exact --save-dev @types/three@0.180.0
+          git add package.json package-lock.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Three.js 0.180.0と型定義を追加"
+          git push origin HEAD:refs/heads/codex/sky-paws-3d
