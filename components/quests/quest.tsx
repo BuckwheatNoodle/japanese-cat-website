@@ -7,7 +7,7 @@ import { createEventId, getLocalDateKey } from "@/lib/progression"
 import { assetPath } from "@/lib/utils"
 import { useProgression } from "../progression-provider"
 import { games, createTactic, jobs, items, type Game, type Result, type Mode, type Sound, type Start, type Tactic } from "./rules"
-import { makeNight, skills, pairs, evolutions, type Night } from "./night"
+import { makeNight, restoreNight, skills, pairs, evolutions, type Night } from "./night"
 import { Tactics } from "./tactics"
 import { Icon } from "./icon"
 import css from "./quest.module.css"
@@ -21,6 +21,7 @@ function recover(key:string,night:boolean):Resume|null{
   const r=data.run
   if(night){
     if(r.dead||r.won||![r.mobs,r.shots,r.fx,r.choices,r.skills,r.clocks,r.drops,r.warnings].every(Array.isArray)||r.skills.length!==12)return null
+    restoreNight(r)
   }else if(!Array.isArray(r.grid)||r.grid.length!==(r.guild?6:20)||![r.stock,r.open,r.locks,r.picks,r.charms].every(Array.isArray)||r.life<1)return null
   return data
 }
@@ -30,6 +31,7 @@ function firstBoss(run:Run){
 const modes=["normal","hard","daily"] as const
 const labels=["ふつう","手ごわい","日替わり"]
 const sounds:Record<Sound,[number,number,number,OscillatorType]>={
+  pulse:[98,27,.48,"triangle"],shatter:[470,64,.12,"triangle"],
   pop:[775,240,.077,"sine"],select:[310,740,.073,"sine"],sell:[510,180,.16,"triangle"],coin:[1180,1880,.095,"sine"],
   merge:[290,1650,.34,"triangle"],hit:[128,38,.126,"triangle"],dash:[800,100,.18,"sine"],
   lose:[405,92,.46,"triangle"],win:[480,2130,.68,"sine"],level:[650,1900,.28,"sine"],spell:[170,730,.2,"triangle"]
@@ -82,6 +84,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
     try{if(data===null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(data))}
     catch{warn(true)}
   }
+  const sparkle=useRef(0)
   function sound(id:Sound){
     if(!settings.current.soundEnabled || !window.AudioContext)return
     try{
@@ -90,13 +93,22 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
       const [from,to,length,type]=sounds[id]
       const wave=a.createOscillator(),gain=a.createGain(),now=a.currentTime
       wave.type=type
-      wave.frequency.setValueAtTime(from,now)
+      wave.frequency.setValueAtTime(night&&id==="coin"?from*(1+.068*(sparkle.current++%6)):from,now)
       wave.frequency.exponentialRampToValueAtTime(to,now+length)
       gain.gain.setValueAtTime(.0001,now)
       gain.gain.linearRampToValueAtTime((id==="coin"?.045:id==="pop"?.036:.11)*settings.current.sfxVolume,now+.007)
       gain.gain.exponentialRampToValueAtTime(.0001,now+length)
       wave.connect(gain).connect(a.destination)
       wave.start(now);wave.stop(now+length+.01)
+      if(id==="pulse"||id==="shatter"){
+        const sweep=a.createOscillator(),glow=a.createGain()
+        sweep.frequency.setValueAtTime(id==="pulse"?230:1400,now)
+        sweep.frequency.exponentialRampToValueAtTime(id==="pulse"?1660:175,now+length*.76)
+        glow.gain.setValueAtTime(.052*settings.current.sfxVolume,now)
+        glow.gain.exponentialRampToValueAtTime(.0001,now+length)
+        sweep.connect(glow).connect(a.destination)
+        sweep.start(now);sweep.stop(now+length)
+      }
     }catch{/* Sound may be disabled by the device. */}
   }
   function launch(old?:Resume){
@@ -137,17 +149,17 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   const style={"--cover":art,"--field":"url("+assetPath("/cafe/field-"+game+".webp")+")","--atlas":"url("+assetPath("/cafe/quest-icons.webp")+")"} as CSSProperties
   return <div data-testid={"quest-"+game} data-game={game} data-reduce={reduced} className={css.quest} style={style}>
     <div className={css.shell} data-intro={intro}>
-      <header className={css.header}>
+      {(!night||intro)&&<header className={css.header}>
         <button aria-label={intro?"ゲーム一覧に戻る":"中断してタイトルへ"} onClick={intro?onBack:menu}><ArrowLeft/></button>
-        <strong>{cfg.title}</strong>
+        <strong>{night?"夜ふかしサバイバー":cfg.title}</strong>
         <button aria-label={state.settings.soundEnabled?"音を消す":"音をオンにする"} onClick={()=>{
           settings.current={...state.settings,soundEnabled:!state.settings.soundEnabled}
           updateSettings({soundEnabled:settings.current.soundEnabled});sound("select")
         }}>{state.settings.soundEnabled?<Volume2/>:<VolumeX/>}</button>
-      </header>
+      </header>}
       {warning&&<small role="alert">記録を保存できません。端末の空き容量を確認してね。</small>}
       {intro?<div className={css.lobby}>
-        <div className={css.art}><span><PawPrint size={15}/>{cfg.sub}</span></div>
+        <div className={css.art}>{!night&&<span><PawPrint size={15}/>{cfg.sub}</span>}</div>
         <div className={css.paper}>
           {result?<div className={css.report} role="status">
             <Icon n={result.won?13:17}/>
@@ -159,7 +171,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
             <button className={css.main} onClick={()=>launch()}><RotateCcw/>もう一度</button>
             <button className={css.minor} onClick={menu}>タイトルへ</button>
           </div>:<>
-            <div className={css.blurb}><h1>{cfg.title}</h1><p>{cfg.story}</p></div>
+            <div className={css.blurb}><h1>{night?"猫を選ぼう":cfg.title}</h1><p>{night?"3分間生き残って、夜の王を倒そう！":cfg.story}</p></div>
             {resume&&<button className={css.resume} onClick={()=>launch(resume)}><Play fill="currentColor" size={18}/>続きから
               <small>{labels[modes.indexOf(resume.start.mode)]} ・ {"stage" in resume.run?resume.run.stage+(guild?"戦目":"階"):"Lv."+resume.run.lv}</small><ChevronRight/></button>}
             <div className={css.heroes} data-expanded={unlocked}>{cfg.heroes.slice(0,unlocked?4:3).map(([n,name,attr],i)=><button key={name} aria-pressed={hero===i} onClick={()=>{setHero(i);sound("select")}}>
@@ -174,12 +186,12 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
             {mode==="daily"?<small>同じ日なら同じ条件でスタート。選択で未来が分かれるよ。</small>:!unlocked?<small>最初のボスを倒すと「{cfg.heroes[3][1]}」解放！</small>:<small>クリア {records.wins??0} 回 ・ 挑戦 {records.plays??0} 回</small>}
           </>}
         </div>
-      </div>:night?<Survival initial={session.run as Night} {...tools}/>:<Tactics initial={session.run as Tactic} {...tools}/>}
+      </div>:night?<Survival initial={session.run as Night} {...tools} menu={menu} muted={!state.settings.soundEnabled} toggle={()=>{settings.current={...state.settings,soundEnabled:!state.settings.soundEnabled};updateSettings({soundEnabled:settings.current.soundEnabled});sound("select")}}/>:<Tactics initial={session.run as Tactic} {...tools}/>}
       {(guide||confirm)&&<div className={css.veil}>
         <section className={css.modal} role="dialog" aria-modal="true">
           <button className={css.close} aria-label="閉じる" onClick={()=>{setGuide(false);setConfirm(false)}}><X/></button>
           {guide?<><h2>{night?"進化図鑑":guild?"職業図鑑":"道具図鑑"}</h2>
-            {night?<><p>武器をLv.3にして、対応する道具を持つと進化！</p>{pairs.map((p,i)=><div key={p} className={css.entry}>
+            {night?<><p>武器をLv.3にして、下の組み合わせをそろえよう。</p>{pairs.map((p,i)=><div key={p} className={css.entry}>
               <Icon n={skills[i][1]}/><Icon n={skills[p][1]}/><div>{evolutions[i]}<small>{skills[i][0]} ＋ {skills[p][0]}</small></div>
             </div>)}</>:(guild?jobs:items).map(([name,desc],i)=><div key={name} className={css.entry}><Icon n={i+(guild?18:0)}/><div>{name}<small>{desc}</small></div></div>)}
           </>:<><h2>新しい冒険に出る？</h2><p>前の続きは遊べなくなります。</p><button className={css.main} onClick={()=>launch()}>新しく始める</button>

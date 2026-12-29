@@ -165,32 +165,69 @@
 .quest .battleButtons .minor{width:36%}
 .quest[data-game=survivor]:has(.night){padding:0;overflow:hidden}
 .shell:has(.night){height:100dvh;gap:0;max-width:none;min-height:0}
-.shell:has(.night) .header{background:linear-gradient(120deg,#282053,#473581);padding:max(6px,env(safe-area-inset-top)) 12px 8px;flex:none}
 .night{flex:1;position:relative;overflow:hidden;touch-action:none;background:#282254;isolation:isolate;color:white}
 .night canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
 .night .modal{color:var(--ink)}
 .stick{position:fixed;border:2px solid #fffd;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;background:#19143b66;pointer-events:none}
 .stick:after{content:"";position:absolute;top:29px;left:29px;width:34px;height:34px;background:white;border-radius:50%;transform:translate(var(--x),var(--y))}
-.nighthud,.hint,.points,.boss,.loadout{position:absolute;pointer-events:none}
-.nighthud{top:12px;left:50%;transform:translateX(-50%);width:min(94%,540px);display:flex;align-items:center;gap:12px}
-.nighthud button{pointer-events:auto}
-.nighthud div,.nighthud strong,.points,.boss,.hint{border-radius:20px;background:#1c1039d6;border:1px solid #ffffff61;padding:6px 12px;font-size:14px;box-shadow:0 2px 6px #18103b33}
+.night .effects{pointer-events:none}
+.night:after{position:absolute;inset:0;content:"";pointer-events:none;transition:box-shadow .2s}
+.night[data-fever=true]:after{box-shadow:inset 0 0 38px #ffbc4b80}
+.night[data-hurt=true]:after{box-shadow:inset 0 0 46px #ff114adb}
+.nighthud,.hint,.meter,.boss{position:absolute;pointer-events:none;background:#1a123ce8;box-shadow:0 3px 9px #1005263d;border:1px solid #ffffff45;border-radius:22px;font-variant-numeric:tabular-nums}
+.nighthud{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94%,490px);display:flex;align-items:center;gap:14px;padding:7px 14px 7px 8px}
+.nighthud button{pointer-events:auto;box-shadow:none;border:none;background:#ffffff26;color:#fff}
 .nighthud div{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:2px 7px;flex:1;text-align:left;font-size:12px}
-.nighthud progress{width:100%;height:8px;--bar:#61e6ff;background:#ffffff34}
-.nighthud progress:first-of-type{--bar:#ff6c94}
-.nighthud small{font-size:11px;color:#ffdf87}
-.nighthud strong{min-width:70px}
-.boss{top:75px;left:50%;transform:translateX(-50%);font-size:12px;width:min(65%,375px)}
-.boss progress{width:100%;--bar:#ff4778;margin-top:2px}
-.hint{bottom:max(96px,15%);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,3.3vw,15px)}
-.hint:empty{display:none}
-.hint[data-danger=true]{background:#a9164f}
-.loadout{top:75px;left:12px;display:flex;flex-direction:column;gap:3px;max-height:65%;flex-wrap:wrap}
-.loadout span{display:flex;align-items:center;gap:2px;padding:2px 5px 2px 2px;background:#251547ad;border-radius:14px;font-size:10px}
-.loadout .icon{width:23px}
-.quest .dash{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:18px;background:#30275bcd;color:#e3dcff;border:3px solid #fff9;border-radius:50%;width:78px;aspect-ratio:1;flex-direction:column;font-size:12px;gap:2px;box-shadow:0 4px 0 #311c57}
-.quest .dash[data-ready=true]{background:linear-gradient(#ff9f46,#ea3972);color:white;box-shadow:0 4px 0 #8a274a,0 0 23px #ffb4608a}
-.points{bottom:max(24px,env(safe-area-inset-bottom));left:15px;color:#ffe584}
+.nighthud progress,.meter progress{width:100%;height:8px;--bar:#6beaff;background:#ffffff34}
+.nighthud progress:first-of-type{--bar:#ff759e}
+.nighthud small{font-size:12px;display:flex;justify-content:center;align-items:center;gap:4px;color:#ffe5a3}
+.nighthud strong{min-width:54px;line-height:1.25;font-size:17px}
+.boss{top:calc(max(10px,env(safe-area-inset-top)) + 65px);left:50%;transform:translateX(-50%);font-size:12px;width:min(60%,300px);display:flex;gap:8px;align-items:center;white-space:nowrap;padding:7px 12px}
+.boss progress{flex:1;min-width:0;--bar:#ff4778;background:#ffffff3d}
+.hint{bottom:max(101px,15%);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,3.3vw,15px);padding:8px 15px}
+.hint span:first-child,.move span:first-child{display:none}
+@media(pointer:coarse),(max-width:600px){
+ .hint span:first-child,.move span:first-child{display:inline}
+ .hint span:last-child,.move span:last-child{display:none}
+}
+.meter{bottom:max(23px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));width:clamp(132px,34vw,180px);padding:9px 14px 12px;font-size:13px;color:#ffe586}
+.meter b{display:flex;gap:5px;align-items:center;margin-bottom:5px}
+.meter progress{--bar:#ffd248}
+.night[data-fever=true] .meter{background:linear-gradient(115deg,#d34151,#942082);border-color:#ffdf91;color:white}
+.quest .dash{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));background:#30275bdf;color:#fff;border:3px solid #fff9;border-radius:50%;width:78px;aspect-ratio:1;flex-direction:column;font-size:12px;gap:2px;box-shadow:0 4px 0 #311c57;touch-action:none}
+.quest .dash[data-ready=true]{background:linear-gradient(#ff913e,#d22361);color:white;box-shadow:0 4px 0 #8a274a,0 0 23px #ffb4608a}
+.pauseTop,.gear div,.gear aside,.gear span{display:flex;align-items:center;gap:6px}
+.pauseTop{width:100%;justify-content:space-between}
+.pauseTop>b,.pauseTop button{background:var(--light);color:var(--brand);border-radius:20px;font-size:14px;padding:6px 13px}
+.pauseTop button{padding:10px}
+.pauseTop svg{width:20px;height:20px}
+.night .modal{touch-action:pan-y}
+.manual,.gear{width:100%;text-align:left;background:var(--light);border-radius:16px;padding:10px 12px;font-size:14px}
+.manual p{display:flex;gap:9px;text-align:left;text-wrap:pretty;color:var(--ink);font-size:13px}
+.manual p+p{margin-top:6px}
+.manual b{color:var(--brand);white-space:nowrap}
+.gear{background:white;border:1px solid var(--line)}
+.gear small{margin-left:auto;font-size:12px}
+.gear .icon{width:32px}
+.gear aside{flex-wrap:wrap;font-size:12px}
+.gear aside:not(:empty){margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.gear aside .icon{width:22px}
+.gear span{gap:2px}
+.night .exit{color:var(--brand);padding:10px;font-size:14px}
+.night .choice{width:100%;justify-content:flex-start;background:white;border-radius:19px;box-shadow:0 3px var(--line);border:2px solid var(--line);padding:13px 12px;min-height:84px;text-align:left;gap:12px}
+.night .choice[data-evolve=true]{background:#fff3cb;border-color:#ffb73c;box-shadow:0 3px #ec8a24}
+.choice div{flex:1}
+.choice strong{display:flex;align-items:center;gap:5px;justify-content:space-between}
+.choice em{font-size:12px;border-radius:14px;background:var(--light);color:var(--brand);font-style:normal;padding:3px 9px}
+.choice[data-evolve=true] em{background:#ad4615;color:white}
+.choice small{margin-top:4px;line-height:1.45}
+.choice .icon{width:clamp(38px,12vw,54px)}
+@media(max-width:370px){
+ .night .choice{padding:10px 8px;font-size:14px;gap:7px}
+ .night .modal{padding-inline:12px}
+ .gear{padding:7px;font-size:12px}
+ .gear small{font-size:11px}
+}
 @keyframes float{50%{transform:translateY(-4%) rotate(-3deg)}}
 @keyframes bump{0%{transform:scale(.87)}50%{transform:scale(1.14)}}
 .quest[data-reduce=true] *{animation:none!important;transition:none!important}
@@ -248,12 +285,23 @@
   .art{height:100%}
   .plan{display:grid;gap:8px}
   .header button,.nighthud button{width:32px;height:32px}
-  .shell:has(.night) .header{position:absolute;top:4px;right:4px;z-index:3;gap:5px;background:none;padding:4px}
-  .shell:has(.night) .header strong{display:none}
-  .nighthud{width:45%;top:4px}
-  .boss{top:60px;width:28%;padding:3px}
+  .nighthud{width:min(40%,290px);left:max(8px,env(safe-area-inset-left));transform:none;top:6px;padding:4px 10px;gap:7px}
+  .boss{top:9px;left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(34%,252px);padding:6px 10px}
+  .night .modal:has(.gear){width:min(96%,690px);display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:14px 18px;align-items:center}
+  .night .gear{grid-area:2/2/5/3;padding:7px;font-size:13px}
+  .night .gear .icon{width:26px}
+  .night .gear aside .icon{width:19px}
+  .night .gear small{font-size:11px}
+  .night .manual{padding:8px}
+  .night .manual p{font-size:12px;gap:6px}
+  .night .exit{padding:7px}
+  .night .main{min-height:42px;padding:7px;font-size:16px}
   .hint{bottom:12px}
-  .loadout{top:10px;flex-direction:row;width:21%;max-height:80px}
+  .meter{bottom:12px;padding:6px 12px;width:138px}
+  .quest .dash{width:66px;bottom:12px}
+  .night .choice{min-height:58px;padding:4px 10px}
+  .night .choice .icon{width:38px}
+  .night .choice small{font-size:12px;margin-top:1px}
   .modal{gap:7px;padding:14px}
   .modal .entry{padding:5px}
 }

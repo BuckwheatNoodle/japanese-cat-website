@@ -2,7 +2,7 @@ export type Game = "shop" | "guild" | "survivor"
 export type Mode = "normal" | "hard" | "daily"
 export type Start = { seed:number; hero:number; mode:Mode }
 export type Result = {score:number; won:boolean; summary:string}
-export type Sound = "select"|"sell"|"merge"|"coin"|"hit"|"dash"|"lose"|"win"|"spell"|"level"|"pop"
+export type Sound = "select"|"sell"|"merge"|"coin"|"hit"|"dash"|"lose"|"win"|"spell"|"level"|"pop"|"pulse"|"shatter"
 export type Tools = { sound:(s:Sound)=>void; finish:(r:Result)=>void; save:(s:object)=>void; reduced:boolean }
 export function random(r:{seed:number}){
   r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0
@@ -16,7 +16,7 @@ export function pick<T>(r:{seed:number},bag:T[],count:number){
 export const games={
   shop:{title:"にゃんこ魔法雑貨店",sub:"星降る路地の小さなお店",story:"魔法の道具をカバンに詰めて、12階の夜の王を倒そう。",heroes:[[27,"トラちゃん","炎と剣の連携"],[21,"キキ","毒と氷の魔法"],[29,"フワ","盾と回復の守り"],[12,"星の店","星と虹の宝石"]]},
   guild:{title:"ねこねこ冒険団",sub:"風の丘と空の王国",story:"12の職業から仲間を集めて、王国を巡る12戦を勝ち抜こう。",heroes:[[18,"騎士隊","騎士と弓使い"],[21,"魔法隊","魔導士と聖騎士"],[23,"奇襲隊","忍者と僧侶"],[29,"王家隊","姫と吟遊詩人"]]},
-  survivor:{title:"にゃんこ夜ふかしサバイバー",sub:"月明かりのお菓子通り",story:"移動でかわして、攻撃はおまかせ。3分後に現れる夜の王を倒そう。",heroes:[[28,"キキ","星の弾・連射"],[27,"トラちゃん","炎の輪・近接"],[29,"フワ","氷の花・足止め"],[6,"雷のキキ","連鎖する稲妻"]]},
+  survivor:{title:"にゃんこ夜ふかしサバイバー",sub:"月明かりのお菓子通り",story:"敵を倒してフィーバー！ 3分後に現れる夜の王を倒そう。",heroes:[[28,"キキ","星を連射"],[27,"トラちゃん","炎で囲む"],[29,"フワ","氷で足止め"],[6,"雷のキキ","雷で連撃"]]},
 } as const
 export type Card = {id:number; lv:number; copies:number}
 export const card=(id:number):Card=>({id,lv:1,copies:1})

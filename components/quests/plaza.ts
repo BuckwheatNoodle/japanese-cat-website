@@ -1,8 +1,10 @@
 import * as T from "three"
 import { assetPath } from "@/lib/utils"
+import { paintEffects } from "./effects"
 import { orbit, type Night } from "./night"
 
-export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
+export function plaza(el:HTMLCanvasElement,effects:HTMLCanvasElement,hero:number,reduced:boolean){
+  const ink=effects.getContext("2d")!
   const renderer=new T.WebGLRenderer({canvas:el,alpha:false,antialias:true,powerPreference:"high-performance"})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-9,9,10,-10,.1,100)
   scene.background=new T.Color("#22184b")
@@ -73,32 +75,40 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
   const tail=solid(cat,ball,fur,0,.48,-.5,.105,.105,.39)
   const atlas=keep(new T.TextureLoader().load(assetPath("/cafe/quest-icons.webp")))
   atlas.colorSpace=T.SRGBColorSpace
-  const maps=new Map<number,T.SpriteMaterial>()
-  function sticker(id:number){
-    if(!maps.has(id)){
-      const tile=keep(atlas.clone())
-      tile.repeat.set(1/6,1/6);tile.offset.set(id%6/6,1-(Math.floor(id/6)+1)/6)
-      tile.needsUpdate=true
-      maps.set(id,keep(new T.SpriteMaterial({map:tile,transparent:true,depthWrite:false})))
-    }
-    return maps.get(id)!
-  }
-  const sprites:T.Sprite[]=[],loops:T.Mesh[]=[],shadows:T.Mesh[]=[]
-  const plane=keep(new T.CircleGeometry(1,20))
-  const shade=keep(new T.MeshBasicMaterial({transparent:true,opacity:.32,color:0x100728,depthWrite:false}))
+  // Every gem, enemy and projectile shares one atlas and one draw call.
+  const max=1024,geo=keep(new T.BufferGeometry())
+  const attr=(width:number)=>new T.BufferAttribute(new Float32Array(max*4*width),width).setUsage(T.DynamicDrawUsage)
+  const pos=attr(3),uv=attr(2),tint=attr(3)
+  geo.setAttribute("position",pos);geo.setAttribute("uv",uv);geo.setAttribute("color",tint)
+  const indices:number[]=[]
+  for(let i=0;i<max*4;i+=4)indices.push(i,i+1,i+2,i,i+2,i+3)
+  geo.setIndex(indices)
+  const batch=new T.Mesh(geo,keep(new T.MeshBasicMaterial({map:atlas,vertexColors:true,transparent:true,depthWrite:false})))
+  batch.frustumCulled=false;batch.renderOrder=2;scene.add(batch)
+  const loops:T.Mesh[]=[]
+  const plane=keep(new T.CircleGeometry(1,14));plane.rotateX(-Math.PI/2)
+  const shade=keep(new T.MeshBasicMaterial({transparent:true,opacity:.29,color:0x100728,depthWrite:false}))
+  const shadows=new T.InstancedMesh(plane,shade,200)
+  shadows.frustumCulled=false;scene.add(shadows)
+  const matrix=new T.Matrix4()
   const inks=new Map<string,T.MeshBasicMaterial>()
   let a=0,b=0,c=0
-  function sprite(n:number,x:number,z:number,h:number,size:number){
-    const m=sticker(n)
-    if(!sprites[a]){const s=new T.Sprite(m);sprites.push(s);scene.add(s)}
-    const s=sprites[a++];s.material=m;s.visible=true
-    s.scale.setScalar(size);s.position.set(x,h,z)
+  const cos=24/Math.hypot(24,15),sin=15/Math.hypot(24,15)
+  function sprite(n:number,x:number,z:number,h:number,size:number,flash=false){
+    if(a>=max)return
+    const k=a++*4
+    for(let j=0;j<4;j++){
+      const right=Number(j===1||j===2),top=Number(j>=2)
+      const dy=(top-.5)*size
+      pos.setXYZ(k+j,x+(right-.5)*size,h+sin*dy,z-cos*dy)
+      uv.setXY(k+j,(n%6+right*.988+.006)/6,(5-Math.floor(n/6)+top*.988+.006)/6)
+      tint.setXYZ(k+j,flash?2:1,flash?1.7:1,flash?1.45:1)
+    }
   }
   function shadow(x:number,z:number,size:number){
-    if(!shadows[c]){
-      const m=new T.Mesh(plane,shade);m.rotation.x=-Math.PI/2;scene.add(m);shadows.push(m)
-    }
-    const m=shadows[c++];m.visible=true;m.scale.set(size,size*.72,1);m.position.set(x,.014,z)
+    if(c>=200)return
+    matrix.makeScale(size,1,size*.72).setPosition(x,.014,z)
+    shadows.setMatrixAt(c++,matrix)
   }
   function ring(x:number,z:number,size:number,color:string){
     if(!inks.has(color))inks.set(color,keep(new T.MeshBasicMaterial({color})))
@@ -113,7 +123,8 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
       prevW=w;prevH=h
       renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(1450000/(w*h))))
       renderer.setSize(w,h,false)
-      const vh=Math.max(11,Math.min(18.2,14*h/w+4))
+      effects.width=el.width;effects.height=el.height
+      const vh=Math.max(11.8,Math.min(24,15*h/w+6))
       camera.top=vh/2;camera.bottom=-vh/2;camera.left=-vh*w/h/2;camera.right=-camera.left
       camera.updateProjectionMatrix()
     }
@@ -130,28 +141,23 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
     a=b=c=0
     shadow(r.x,r.y,.73)
     ring(r.x,r.y,r.guard?.9:.74,r.guard?"#80fff6":"#fff2a0")
+    for(const p of r.drops)sprite(14,p.x,p.y,.19,p.value>1?.43:.34)
     if(r.dash)for(let i=1;i<5;i++)sprite(12,r.x-r.dx*i*.42,r.y-r.dy*i*.42,.35,.6-i*.09)
     for(const m of r.mobs){
       const z=m.size
       shadow(m.x,m.y,z*.95)
-      sprite(m.id+30,m.x,m.y,z+.13+Math.sin(t*4+m.x)*.083,z*2.62*(m.flash>0?1.1:1))
-      if(m.wind>0||m.frost>0||m.boss)ring(m.x,m.y,z*1.1,m.wind>0?"#ff5545":m.frost>0?"#5dfbff":"#ffc642")
+      sprite(m.id+30,m.x,m.y,z+.13+Math.sin(t*4+m.x)*.083,z*2.68*(m.flash>0?1.14:1),m.flash>0)
+      if(m.wind>0||m.boss)ring(m.x,m.y,z*1.1,m.wind>0?"#ff5545":m.frost>0?"#5dfbff":"#ffc642")
       if(m.wind>0)sprite(3,m.x,m.y,2*z+.6,.54)
     }
-    for(const p of r.drops)sprite(14,p.x,p.y,.19,.42)
-    for(const p of r.shots)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.56)
+    for(const p of r.shots)if(p.kind<0||(p.x-r.x)**2+(p.y-r.y)**2>.72)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.56)
     for(const p of orbit(r))sprite(3,p.x,p.y,.5,.74)
-    for(const p of r.warnings){
-      ring(p.x,p.y,1.65,"#ff4969");ring(p.x,p.y,Math.max(.02,1.65*(1-p.t/1.4)),"#ffaf75")
-    }
-    for(const p of r.fx){
-      if(p.kind===3)sprite(6,p.x,p.y,1,.85)
-      else if(!reduced||p.kind===2||p.kind===5)ring(p.x,p.y,Math.max(.02,p.size*(1-p.t/.33)),p.kind===5?"#ff5743":p.kind===2?"#87faff":"#ffe388")
-    }
-    for(;a<sprites.length;a++)sprites[a].visible=false
+    geo.setDrawRange(0,a*6)
+    pos.needsUpdate=uv.needsUpdate=tint.needsUpdate=true
+    shadows.count=c;shadows.instanceMatrix.needsUpdate=true
     for(;b<loops.length;b++)loops[b].visible=false
-    for(;c<shadows.length;c++)shadows[c].visible=false
     renderer.render(scene,camera)
+    paintEffects(ink,r,px,py,el.height/(2*camera.top),cos,sin,reduced)
   }
-  return {render,dispose(){resources.forEach(o=>o.dispose());renderer.dispose()}}
+  return {render,dispose(){shadows.dispose();resources.forEach(o=>o.dispose());renderer.dispose()}}
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import { Pause, Play, RefreshCw, Zap } from "lucide-react"
+import { Pause, Play, RefreshCw, Zap, Sparkles, Volume2, VolumeX, Skull } from "lucide-react"
 import { enemyNames, type Tools } from "./rules"
-import { choose, dash, evolutions, evolved, needed, pairs, skills, stepNight, upgrade, type Night } from "./night"
+import { costForFever, choose, dash, evolutions, evolved, needed, pairs, skills, stepNight, upgrade, type Night } from "./night"
 import { plaza } from "./plaza"
 import { Icon } from "./icon"
 import c from "./quest.module.css"
@@ -9,22 +9,34 @@ import c from "./quest.module.css"
 function hud(r:Night){
   return {hp:r.hp,max:r.max,needed:needed(r),xp:r.xp,lv:r.lv,kills:r.kills,score:r.score,
     streak:r.streak,time:Math.floor(r.time),cd:r.cool,choices:r.choices,skills:[...r.skills],rolls:r.rolls,
-    boss:r.mobs.find(m=>m.boss),danger:r.warnings.length>0}
+    boss:r.mobs.find(m=>m.boss),fever:r.fever,charge:r.charge,cost:costForFever(r),hurt:r.hurt>0}
 }
-export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Night}){
+const clock=(seconds:number)=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0")
+function describe(i:number,level:number){
+  if(i===0)return "近くの敵に星を"+(level+1)+"発撃つ"
+  if(i===1)return "火の玉が"+(level+1)+"個、周りを回る"
+  if(i===2&&level>1)return "より広い範囲の敵を凍らせる"
+  if(i===3)return "近くの敵"+(level+2)+"体に雷を落とす"
+  if(i===4)return "全方向に貫通弾を"+(4+level*3)+"発撃つ"
+  return skills[i]?.[2]??"スコア＋1,000"
+}
+const evolvedTips=["星が敵を貫き、7発ずつ飛ぶ","7個の火の玉で敵を焼く","広範囲を繰り返し凍らせる","最大14体に雷を落とす","全方向に貫通弾を連射する"]
+
+export function Survival({initial,save,finish,sound,reduced,menu,muted,toggle}:Tools&{initial:Night;menu:()=>void;muted:boolean;toggle:()=>void}){
   const run=useRef(initial)
   const [status,set]=useState(()=>hud(initial))
   const [paused,setPaused]=useState(initial.time>0&&!initial.choices.length)
   const [error,failed]=useState(false)
   const canvas=useRef<HTMLCanvasElement>(null)
+  const effects=useRef<HTMLCanvasElement>(null)
   const controls=useRef({x:0,y:0,ox:0,oy:0,id:-1})
   const stick=useRef<HTMLDivElement>(null)
   const pausedRef=useRef(paused)
   const live=useRef({finish,save,sound})
   live.current={finish,save,sound}
   const keyboard=useRef(new Set<string>())
-  function reset(){
-    keyboard.current.clear()
+  function reset(clearKeys=true){
+    if(clearKeys)keyboard.current.clear()
     controls.current={x:0,y:0,ox:0,oy:0,id:-1}
     if(stick.current)stick.current.hidden=true
   }
@@ -46,9 +58,9 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
   useEffect(()=>{
     const el=canvas.current!,r=run.current
     let world:ReturnType<typeof plaza>
-    try{world=plaza(el,r.hero,reduced)}catch{failed(true);return}
+    try{world=plaza(el,effects.current!,r.hero,reduced)}catch{failed(true);return}
     let id=0,last=performance.now(),lastHud=0,lastSaved=r.time
-    const stop=()=>pause(true)
+    const stop=()=>{reset();pause(true)}
     const leave=()=>{if(document.hidden)stop()}
     const lost=(e:Event)=>{e.preventDefault();stop();failed(true);cancelAnimationFrame(id)}
     function key(e:KeyboardEvent){
@@ -79,14 +91,14 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
           const d=Math.min(dt,1/50)
           stepNight(r,d,x,y,live.current.sound);dt-=d
         }
-        if(r.choices.length)reset()
+        if(r.choices.length)reset(false)
         if(r.time-lastSaved>=3||r.choices.length){live.current.save(r);lastSaved=r.time}
       }
       world.render(r,!!x||!!y)
       if(now-lastHud>75||r.choices.length){lastHud=now;set(hud(r))}
       if(r.dead||r.won){
         cancelAnimationFrame(id)
-        live.current.finish({score:r.score,won:r.won,summary:Math.floor(r.time)+"秒 ・ "+r.kills+"体 ・ 最大"+r.peak+"連続"})
+        live.current.finish({score:r.score,won:r.won,summary:clock(r.time)+" 生存　"+r.kills.toLocaleString()+"体撃破　"+r.bursts+"回フィーバー"})
       }
     }
     window.addEventListener("keydown",key);window.addEventListener("keyup",release)
@@ -105,8 +117,9 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
   const r=run.current
   const boss=status.boss
   const time=status.time
-  const hint=status.danger?"赤い円から逃げて！":time<5?"ドラッグで移動 ・ 攻撃は自動":time<11?"虹の宝石でレベルアップ":time<17?"ダッシュで敵を突き抜けよう":status.streak>=8?status.streak+" 連続！ ×"+Math.min(5,1+Math.floor(status.streak/8)):""
-  return <section className={c.night} data-testid="night" data-level={status.lv}>
+  const modal=paused||status.choices.length>0||error
+  const fever=status.fever>0
+  return <section className={c.night} data-fever={fever} data-hurt={status.hurt} data-testid="night" data-level={status.lv}>
     <canvas ref={canvas} aria-label="月夜の広場" onPointerDown={e=>{
       const v=controls.current
       if(e.button!==0||pausedRef.current||r.choices.length)return
@@ -128,37 +141,62 @@ export function Survival({initial,save,finish,sound,reduced}:Tools&{initial:Nigh
         el.style.left=v.ox+"px";el.style.top=v.oy+"px"
       }
       el.style.setProperty("--x",v.x*30+"px");el.style.setProperty("--y",v.y*30+"px")
-    }} onLostPointerCapture={e=>{if(e.pointerId===controls.current.id)reset()}}/>
+    }} onLostPointerCapture={e=>{if(e.pointerId===controls.current.id)reset(false)}}/>
+    <canvas className={c.effects} ref={effects} aria-hidden="true"/>
     <div hidden className={c.stick} ref={stick}/>
     <div className={c.nighthud}>
-      <button aria-label="一時停止" onClick={()=>pause(true)}><Pause size={19} fill="currentColor"/></button>
-      <div><b>HP {status.hp}</b><progress max={status.max} value={status.hp}/><b>Lv.{status.lv}</b><progress max={status.needed} value={status.xp}/></div>
-      <strong>{Math.floor(time/60)}:{String(time%60).padStart(2,"0")}<small>{status.kills} 体</small></strong>
+      <button aria-label="一時停止" disabled={modal} onClick={()=>pause(true)}><Pause size={20} fill="currentColor"/></button>
+      <div>
+        <b>HP {status.hp}</b><progress aria-label="残りHP" max={status.max} value={status.hp}/>
+        <b>Lv.{status.lv}</b><progress aria-label="経験値" max={status.needed} value={status.xp}/>
+      </div>
+      <strong>{clock(time)}<small aria-label={status.kills+"体撃破"}><Skull size={14}/>{status.kills.toLocaleString()}</small></strong>
     </div>
-    {boss&&<div className={c.boss}>{enemyNames[boss.id]}<progress value={boss.hp} max={boss.max}/></div>}
-    <div className={c.loadout}>{status.skills.map((lv,i)=>lv>0&&<span key={i}><Icon n={skills[i][1]}/>{evolved(r,i)?"★":lv}</span>)}</div>
-    <div className={c.hint} data-danger={status.danger}>{hint}</div>
-    <button className={c.dash} data-ready={!status.cd} onPointerDown={dodge} onClick={e=>{if(!e.detail)dodge()}} aria-label="ダッシュ">
-      <Zap size={25} fill="currentColor"/>{status.cd?status.cd.toFixed(1):"ダッシュ"}
+    {boss&&<div className={c.boss}>{enemyNames[boss.id]}<progress aria-label="ボスのHP" value={boss.hp} max={boss.max}/></div>}
+    {!modal&&time<5&&<div className={c.hint}><span>ドラッグで移動</span><span>矢印キーで移動</span>・攻撃は自動</div>}
+    <div className={c.meter}>
+      <b><Sparkles size={16} fill="currentColor"/>フィーバー{fever?"！":""}</b>
+      <progress aria-label="フィーバー" max={fever?3.5:status.cost} value={fever?status.fever:status.charge}/>
+    </div>
+    <button className={c.dash} disabled={modal} data-ready={!status.cd} onPointerDown={dodge} onClick={e=>{if(!e.detail)dodge()}} aria-label="ダッシュ">
+      <Zap size={25} fill="currentColor"/>{status.cd?Math.max(.1,status.cd).toFixed(1):"ダッシュ"}
     </button>
-    <span className={c.points}>{status.score} 点</span>
-    {(paused||status.choices.length>0||error)&&<div className={c.veil}>
-      <section className={c.modal} role="dialog" aria-modal="true">
-        {error?<p role="alert">3Dを表示できないため中断しました。WebGL 2対応のブラウザで開いてください。</p>:paused?<><h2>ひとやすみ</h2>
-          <p>ドラッグか矢印キーで移動。ダッシュボタンかスペースで突進！ 赤い円は爆発するよ。3分後の夜の王を倒そう。</p>
-          {pairs.map((p,i)=>status.skills[i]>0&&<small key={p}>{skills[i][0]} Lv.3 ＋ {skills[p][0]} → {evolutions[i]}</small>)}
-          <button className={c.main} onClick={()=>pause(false)}><Play/>つづける</button></>:
-        <><h2>レベルアップ！　Lv.{status.lv}</h2><p>ひとつ選んでパワーアップ</p>
+    {modal&&<div className={c.veil}>
+      <section className={c.modal} role="dialog" aria-modal="true" aria-label={error?"表示エラー":paused?"一時停止":"レベルアップ"}>
+        {error?<><p role="alert">3Dを表示できませんでした。WebGL 2対応のブラウザで開いてください。</p>
+          <button className={c.main} onClick={menu}>タイトルへ</button></>:paused?<><div className={c.pauseTop}><h2>一時停止</h2>
+          <button aria-label={muted?"音をオンにする":"音を消す"} onClick={toggle}>{muted?<VolumeX/>:<Volume2/>}</button></div>
+          <p>{clock(time)}　{status.kills.toLocaleString()}体撃破　{status.score.toLocaleString()}点</p>
+          <div className={c.manual}>
+            <p><b>移動</b><span className={c.move}><span>指でドラッグ。攻撃は自動。</span><span>矢印キーで移動。スペースでダッシュ。</span></span></p>
+            <p><b>回避</b>赤い円を避けよう。ダッシュ中は無敵。</p>
+            <p><b>フィーバー</b>敵を倒してゲージを満たすと、宝石を集めて連射！</p>
+          </div>
+          <div className={c.gear}>
+            {pairs.map((p,i)=>status.skills[i]>0&&<div key={p}>
+              <Icon n={skills[i][1]}/><b>{evolved(r,i)?evolutions[i]:skills[i][0]+" Lv."+status.skills[i]}</b>
+              <small>{evolved(r,i)?"進化済み":status.skills[i]<3?(status.skills[p]?"Lv.3で進化":"Lv.3 ＋ "+skills[p][0]):skills[p][0]+"で進化"}</small>
+            </div>)}
+            <aside>{status.skills.map((lv,i)=>i>=5&&lv>0&&<span key={i} title={skills[i][0]}><Icon n={skills[i][1]}/>{lv}</span>)}</aside>
+          </div>
+          <button className={c.main} onClick={()=>pause(false)}><Play size={19} fill="currentColor"/>つづける</button>
+          <button className={c.exit} onClick={menu}>中断してタイトルへ</button></>:
+        <><div className={c.pauseTop}><h2>レベルアップ！</h2><b>Lv.{status.lv}</b></div>
           {status.choices.map(i=>{
-            const [name,n,text]=skills[i]??["星のごほうび",16,"得点＋1000"]
+            const [name,n]=skills[i]??["星のごほうび",16]
             const w=i<5?i:pairs.indexOf(i)
             const evo=w>=0&&!evolved(r,w)&&((w===i&&r.skills[i]===2&&r.skills[pairs[i]]>0)||(w!==i&&r.skills[w]===3))
-            return <button className={c.entry} key={i} onClick={()=>{
+            const lv=(r.skills[i]??0)+1
+            return <button className={c.choice} data-evolve={evo} key={i} onClick={()=>{
               upgrade(r,i);save(r);set(hud(r));sound(evo?"merge":"select")
-            }}><Icon n={n}/><div>{name} {i<12?"Lv."+(r.skills[i]+1):""}<small>{text}</small>
-              {w>=0&&<em>{evo?"進化！ "+evolutions[w]:skills[w][0]+" Lv.3 ＋ "+skills[pairs[w]][0]}</em>}</div></button>
+            }}><Icon n={n}/><div><strong>{evo?evolutions[w]:name}
+                {i<12&&<em>{evo?"進化":lv===1?"新規":"Lv."+lv}</em>}</strong>
+              <small>{evo?evolvedTips[w]:describe(i,lv)}</small>
+              {evo&&<small>{name}を取得</small>}
+              {!evo&&i<5&&lv===3&&<small>{skills[pairs[i]][0]}で進化</small>}
+            </div></button>
           })}
-          {status.rolls>0&&<button className={c.minor} onClick={()=>{r.rolls--;choose(r);save(r);set(hud(r));sound("select")}}><RefreshCw size={15}/>選び直す　あと{status.rolls}回</button>}</>}
+          {status.rolls>0&&<button className={c.minor} onClick={()=>{r.rolls--;choose(r);save(r);set(hud(r));sound("select")}}><RefreshCw size={16}/>候補を替える（残り{status.rolls}回）</button>}</>}
       </section>
     </div>}
   </section>
