@@ -182,6 +182,6 @@ test("空のコースで相棒選び・移動・一時停止・復帰・一覧",
   await page.keyboard.press("Escape")
   await button("コースを選ぶ").click()
   await button("ゲーム一覧に戻る").click()
-  await expect(page.getByTestId("game-card")).toHaveCount(9)
+  await expect(page.getByTestId("game-card")).toHaveCount(12)
   expect(errors).toEqual([])
 })

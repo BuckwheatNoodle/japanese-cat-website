@@ -103,7 +103,7 @@ test.describe("ゲームタブ", () => {
     await page.goto("/")
     await openPrimaryTab(page, "games")
     const cards = page.getByTestId("games-content").getByTestId("game-card")
-    await expect(cards).toHaveCount(9)
+    await expect(cards).toHaveCount(12)
     await expect(cards.first()).toBeVisible()
   })
 

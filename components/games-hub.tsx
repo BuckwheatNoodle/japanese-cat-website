@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, Rocket, Puzzle, PawPrint, WandSparkles } from "lucide-react"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Backpack, Swords, MoonStar, Layers, Lightbulb, Rocket, Puzzle, PawPrint, WandSparkles } from "lucide-react"
 import { assetPath } from "@/lib/utils"
 
 const PostcardGame = dynamic(() => import("./postcard-game").then((m) => m.PostcardGame), { loading: () => <p role="status">旅の支度をしています…</p> })
@@ -27,6 +27,9 @@ type GameDef = {
 }
 
 const GAMES: GameDef[] = [
+  { id:"shop", title:"にゃんこ魔法雑貨店", description:"カバンの中に魔法の道具を並べて、最強の組み合わせを発見！", detail:"配置パズル・全12階", icon:Backpack, tone:"butter", component:null },
+  { id:"survivor", title:"にゃんこ夜ふかしサバイバー", description:"おばけの群れをすり抜けて、夜明けまで駆け抜けよう", detail:"3Dサバイバル・武器進化", icon:MoonStar, tone:"lavender", component:null },
+  { id:"guild", title:"ねこねこ冒険団", description:"仲間を集めて隊列を組もう。3匹そろえて進化！", detail:"チーム戦・12の職業", icon:Swords, tone:"mint", component:null },
   {
     id: "sky",
     title: "にゃんこスカイダッシュ",
@@ -114,6 +117,7 @@ const GAMES: GameDef[] = [
 ]
 
 type GamesHubProps = {
+  onQuest: (game:"shop"|"survivor"|"guild")=>void
   route: "games" | "soda" | "trip"
   onOpenSky: () => void
   onOpenTrip: () => void
@@ -122,7 +126,7 @@ type GamesHubProps = {
   onOpenRoom: () => void
 }
 
-export function GamesHub({ route, onOpenSky, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
+export function GamesHub({ route, onQuest, onOpenSky, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
   const [localGame, setSelectedGame] = useState<string | null>(null)
   const selectedGame = route === "games" ? localGame : route
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -143,6 +147,7 @@ export function GamesHub({ route, onOpenSky, onOpenTrip, onOpenSoda, onBack, onO
 
   const selectGame = (gameId: string | null) => {
     if (gameId) returnToGameRef.current = gameId
+    if (gameId==="shop" || gameId==="survivor" || gameId==="guild") return onQuest(gameId)
     if (gameId === "soda") return onOpenSoda()
     if (gameId === "sky") return onOpenSky()
     if (gameId === "trip") return onOpenTrip()
