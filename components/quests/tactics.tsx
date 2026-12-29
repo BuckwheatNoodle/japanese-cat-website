@@ -21,7 +21,7 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
   const frame=fight?.frames[fight.at]
   const traits=bonds(r)
   const detail=sel&&card?b?.details[sel.pos]:null
-  const isFirst=r.stage===1 && !r.streak
+  const isFirst=r.stage===1 && !r.streak && r.grid.filter(Boolean).length===2
   const foes=guild?base.them.length+"体":"体力 "+lead.hp+"・攻撃 "+lead.attack
   const tip=chosen!=null?book[chosen][1]:guild?"前列は盾役、後列は弓や魔法。3匹で進化！":"道具を選んでマスに置こう。隣り合わせで強化！"
   function update(n:Tactic,message=""){
@@ -116,10 +116,17 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
     document.addEventListener("visibilitychange",stop)
     return ()=>document.removeEventListener("visibilitychange",stop)
   },[])
+  function damage(u:Unit,ally:boolean){
+    if(!fight)return 0
+    const previous=fight.frames[fight.at-1]
+    const old=previous?(ally?previous.us:previous.them):(ally?base.us:base.them)
+    return (old.find(o=>o.slot===u.slot)?.hp??u.hp)-u.hp
+  }
   function team(units:Unit[],ally:boolean){
     return <div className={c.team} data-ally={ally} data-solo={!guild}>
       {units.map(u=><div key={u.slot} data-out={!u.hp} style={{gridColumn:u.slot%3+1,gridRow:(u.slot>=3)===ally?2:1}}>
         <Icon n={u.icon}/><b>{u.hp}</b>
+        {damage(u,ally)>0&&<span key={"d"+fight?.at} className={c.damage}>−{damage(u,ally)}</span>}
         <progress value={u.hp} max={u.max}/>
         {frame?.actor===u.slot&&frame.ally===ally&&<span key={fight?.at} className={c.strike}>✦</span>}
       </div>)}
@@ -139,9 +146,12 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
   if(r.phase==="loot"){
     const prize=r.picks.length>0
     return <section className={c.loot}>
-      <Icon n={r.streak?15:2}/><h1>{!r.streak?"あと一歩！":prize?"ボスを倒した！":r.streak+" 連勝！"}</h1>
+      <Icon n={r.streak?15:2}/><h1>{!r.streak?"あと一歩！":prize?(r.stage%4===1?"ボスを倒した！":"賞金首を倒した！"):r.streak+" 連勝！"}</h1>
       <p>{r.streak?"次は "+stage+"　":"ハート −1 ・ 同じ相手に再挑戦　"}所持 {r.gold} G</p>
       <h2>{prize?"お宝を1つ選ぼう":"次の準備を選ぼう"}</h2>
+      {r.offer>0&&<button className={c.entry} onClick={()=>{
+        const next=structuredClone(r);nextShop(next,3);update(next);sound("spell")
+      }}><Icon n={13}/><div>寄り道 ・ 賞金首に挑む<small>次の敵の{r.offer===1?"体力＋40%":"攻撃＋34%"}。勝てばお宝と{r.stage*150}点！</small></div><ChevronRight/></button>}
       {(prize?r.picks:[0,1,...(r.streak&&r.life<3?[2]:[])]).map(i=>{
         const [title,text,n]=prize?relics[i]:([["おこづかい","コインを3枚もらう",16],["お店のチケット","無料の入れ替えを2回追加",10],["ハートを回復","5コインでハート＋1",2]] as const)[i]
         return <button key={i} className={c.entry} disabled={!prize&&i===2&&r.gold<5} onClick={()=>{
@@ -158,8 +168,8 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
     </div>
     <div className={c.route}>{Array.from({length:12},(_,i)=><i key={i} data-current={r.stage===i+1} data-past={r.stage>i+1}>{(i+1)%4===0?"♛":i+1}</i>)}</div>
     <div className={c.left}>
-      <button className={c.foe} data-boss={boss(r)} onClick={()=>showHelp(true)}>
-        <Icon n={lead.icon}/><div><strong>{boss(r)?"BOSS　":""}{enemyNames[lead.id]}</strong><small>{foes} ・ 敵の情報へ</small></div>
+      <button className={c.foe} data-boss={boss(r)||!!r.risk} onClick={()=>showHelp(true)}>
+        <Icon n={lead.icon}/><div><strong>{boss(r)?"BOSS　":r.risk?"賞金首　":""}{enemyNames[lead.id]}</strong><small>{foes} ・ 敵の情報へ</small></div>
         {r.charms.map(i=><Icon key={i} n={relics[i][2]}/>)}<span>{r.score} 点</span>
       </button>
       <div className={c.mat} data-guild={guild}>
@@ -213,7 +223,7 @@ export function Tactics({initial,save,finish,sound,reduced}:Tools&{initial:Tacti
           </div>)}
         </div>
       </div>
-      <button className={c.main} onClick={start}><Swords size={20}/>{boss(r)?"ボスに挑戦":"バトル開始"}</button>
+      <button className={c.main} onClick={start}><Swords size={20}/>{boss(r)?"ボスに挑戦":r.risk?"賞金首に挑戦":"バトル開始"}</button>
     </div>
     {ghost&&<div className={c.ghost} style={{left:ghost.x,top:ghost.y}}><Icon n={ghost.n}/></div>}
     {help&&<div className={c.veil}><section className={c.modal} role="dialog" aria-modal="true">

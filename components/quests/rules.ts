@@ -61,7 +61,7 @@ export const relics=[
 export type Tactic = Start & {
   guild:boolean; stage:number; gold:number; life:number; grid:(Card|null)[]; open:boolean[]
   stock:(number|null)[]; locks:boolean[]; free:number; score:number; charms:number[]; picks:number[]
-  phase:"prepare"|"loot"; streak:number; seen:number[]
+  risk:number; offer:number; phase:"prepare"|"loot"; streak:number; seen:number[]
 }
 export const power=(c:Card)=>[0,1,2.3,5][c.lv]
 export function catalog(r:Tactic){return r.guild?jobs:items}
@@ -84,7 +84,7 @@ export function createTactic(start:Start,guild:boolean):Tactic{
   const size=guild?6:20
   const r:Tactic={...start,guild,stage:1,gold:guild?10:11,life:3,grid:Array(size).fill(null),
     open:Array.from({length:size},(_,p)=>guild||[1,2,3,6,7,8,11,12,13].includes(p)),
-    stock:[],locks:Array(4).fill(false),free:1,score:0,charms:[],picks:[],phase:"prepare",streak:0,seen:[]}
+    stock:[],locks:Array(4).fill(false),free:1,score:0,charms:[],picks:[],risk:0,offer:0,phase:"prepare",streak:0,seen:[]}
   const pair=(guild?[[0,1],[7,3],[5,2]]:[[0,3],[8,7],[1,2]])[r.hero]
   r.grid[guild?1:7]=card(pair[0])
   r.grid[guild?4:8]=card(pair[1])
@@ -153,6 +153,7 @@ export type Unit={slot:number; id:number; icon:number; hp:number; max:number; at
 export type Frame={us:Unit[]; them:Unit[]; text:string; turn:number; actor:number; ally:boolean}
 export function formation(r:Tactic){
   const s=r.stage, hard=r.mode==="hard"?1.29:1
+  const vitality=hard*(r.risk===1?1.4:1), strength=hard*(r.risk===2?1.34:1)
   const elite=boss(r)
   const type=elite?s===12?5:4:(s-1)%4
   const us:Unit[]=[],them:Unit[]=[]
@@ -160,7 +161,7 @@ export function formation(r:Tactic){
   if(!r.guild){
     const b=bag(r)
     us.push(unit(1,0,[27,21,29][r.hero],102,b.atk,b.armor))
-    them.push(unit(1,type,type+30,(52+30*s+9.4*s*s)*(elite?1.16:1)*hard,(10+s*4.6)*(elite?1.09:1)*hard))
+    them.push(unit(1,type,type+30,(52+30*s+9.4*s*s)*(elite?1.16:1)*vitality,(10+s*4.6)*(elite?1.09:1)*strength))
   }else{
     const [king,wood]=bonds(r)
     r.grid.forEach((c,p)=>{
@@ -177,7 +178,7 @@ export function formation(r:Tactic){
       const id=i===0?type:(s+i*3)%4
       const big=elite && i===0
       them.push(unit([1,4,0,5,2,3][i],id,30+id,
-        (24+s*6+s*s*.79)*(big?1.95:id===2?1.24:1)*hard,(5+s*1.94)*(big?1.38:1)*hard))
+        (24+s*6+s*s*.79)*(big?1.95:id===2?1.24:1)*vitality,(5+s*1.94)*(big?1.38:1)*strength))
     }
   }
   return {us,them}
@@ -242,7 +243,10 @@ export function battle(r:Tactic){
 }
 export function settle(r:Tactic,won:boolean):Result|null{
   const b=boss(r)
+  const bounty=won&&r.risk>0
+  r.risk=0
   if(won){
+    if(bounty)r.score+=r.stage*150
     r.streak++
     r.score+=r.stage*100+50*r.streak+(b?500:0)
   }else{r.life--;r.streak=0}
@@ -255,7 +259,8 @@ export function settle(r:Tactic,won:boolean):Result|null{
   if(won)r.stage++
   r.phase="loot"
   const pool=relics.map((_,i)=>i).filter(i=>i===5?r.life<3:!r.charms.includes(i))
-  r.picks=won && b?pick(r,pool,3):[]
+  r.picks=won && (b||bounty)?pick(r,pool,3):[]
+  r.offer=won&&!b&&!bounty&&(r.stage%4===3||r.stage%4===2)?(random(r)<.5?1:2):0
   return null
 }
 export function nextShop(r:Tactic,take:number){
@@ -263,7 +268,8 @@ export function nextShop(r:Tactic,take:number){
     if(!r.picks.includes(take))return
     if(take===5)r.life++
     else r.charms.push(take)
-  } else if(take===0)r.gold+=3
+  } else if(take===3 && r.offer){r.risk=r.offer;r.offer=0}
+  else if(take===0)r.gold+=3
   else if(take===1)r.free+=2
   else if(take===2 && r.streak && r.life<3 && r.gold>=5){r.life++;r.gold-=5}
   r.picks=[]

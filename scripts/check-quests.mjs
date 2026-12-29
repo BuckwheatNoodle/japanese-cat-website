@@ -36,10 +36,18 @@ for(const game of ["shop","guild","survivor"]){
      if(device==="mobile")await shot("loot")
    }else{
      await btn("一時停止").waitFor()
-     await p.waitForTimeout(1500)
+     await p.waitForTimeout(device==="mobile"?510:840)
      await shot("plaza")
      await btn("一時停止").click()
      await btn("つづける").waitFor()
+     if(device==="mobile"){
+       await btn("つづける").click()
+       await p.getByRole("heading",{name:/レベルアップ/}).waitFor({timeout:70000})
+       await shot("upgrade")
+       await p.getByRole("dialog").getByRole("button").first().click()
+       await p.getByRole("dialog").waitFor({state:"hidden"})
+       await shot("wave")
+     }
    }
    console.log(device,game,"OK")
  }catch(e){console.error(e.message.slice(0,470));errors.push(device+game);await shot("problem")}

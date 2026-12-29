@@ -37,7 +37,7 @@ export function makeNight(start:Start):Night{
   r.skills[start.hero]=1
   if(start.hero!==0)r.skills[0]=1
   else r.skills[0]=2
-  for(let i=0;i<6;i++)spawn(r,i/6*6.283,4+i*.62,0,false)
+  for(let i=0;i<13;i++)spawn(r,i/13*6.283,4.5+(i%3)*.74,i%5===0?2:0,false)
   return r
 }
 export const needed=(r:Night)=>5+Math.floor(r.lv*2.7)
@@ -110,7 +110,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   r.dash=Math.max(0,r.dash-dt)
   r.spawn-=dt
   if(r.spawn<=0){
-    r.spawn=Math.max(.17,.68-r.time*.003)*(r.mode==="hard"?.8:1)
+    r.spawn=Math.max(.17,.55-r.time*.0023)*(r.mode==="hard"?.8:1)
     if(r.mobs.length<85){
       const a=random(r)*Math.PI*2
       spawn(r,a,8.7,Math.floor(random(r)*Math.min(4,1+Math.floor(r.time/18))),false)
@@ -138,7 +138,7 @@ export function stepNight(r:Night,dt:number,x:number,y:number,play:(s:Sound)=>vo
   }
   for(let i=0;i<l.length;i++)r.clocks[i]-=dt*(i===11?1:fast)
   if(l[11]&&r.clocks[11]<=0){r.clocks[11]=10;r.hp=Math.min(r.max,r.hp+l[11]*6)}
-  if(near.length&&r.clocks[0]<=0){
+  if(near.length&&distance(r,near[0])<6.45&&r.clocks[0]<=0){
     r.clocks[0]=.61-l[0]*.075
     const k=evolved(r,0)
     for(let j=0;j<(k?6:l[0]);j++){

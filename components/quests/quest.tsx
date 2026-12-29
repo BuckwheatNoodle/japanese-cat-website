@@ -14,7 +14,16 @@ import css from "./quest.module.css"
 
 const Survival=dynamic(()=>import("./survival").then(m=>m.Survival),{ssr:false,loading:()=> <p role="status">月明かりを集めています…</p>})
 type Run=Night|Tactic
-type Resume={run:Run;start:Start}
+type Resume={run:Run;start:Start;date:string}
+function recover(key:string,night:boolean):Resume|null{
+  const data=read(key)
+  if(!data?.start||!data.run||!modes.includes(data.start.mode)||![0,1,2].includes(data.start.hero))return null
+  const r=data.run
+  if(night){
+    if(r.dead||r.won||![r.mobs,r.shots,r.fx,r.choices,r.skills,r.clocks,r.drops,r.warnings].every(Array.isArray)||r.skills.length!==12)return null
+  }else if(!Array.isArray(r.grid)||r.grid.length!==(r.guild?6:20)||![r.stock,r.open,r.locks,r.picks,r.charms].every(Array.isArray)||r.life<1)return null
+  return data
+}
 const modes=["normal","hard","daily"] as const
 const labels=["ふつう","手ごわい","日替わり"]
 const sounds:Record<Sound,[number,number,number,OscillatorType]>={
@@ -37,10 +46,11 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   const [warning,warn]=useState(false)
   const [records,setRecords]=useState<Record<string,number>>({})
   const date=getLocalDateKey()
-  const recordKey=mode==="daily"?date:mode
+  const recordKey=mode==="daily"?(session?.date??date):mode
   const audio=useRef<AudioContext|null>(null)
   const settings=useRef(state.settings)
   const ended=useRef(false)
+  const latest=useRef<Resume|null>(null)
   const [reduced,setReduced]=useState(false)
   useEffect(()=>{
     const media=matchMedia("(prefers-reduced-motion: reduce)")
@@ -54,8 +64,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
     if(!state.settings.soundEnabled)void audio.current?.suspend().catch(()=>{})
   },[state.settings])
   useEffect(()=>{
-    const old=read(prefix)
-    if(old?.start && old.run && (night?Array.isArray(old.run.mobs):Array.isArray(old.run.grid)))setResume(old)
+    setResume(recover(prefix,night))
     const history=read(prefix+".history")
     if(history && typeof history==="object")setRecords(history)
     return ()=>{void audio.current?.close().catch(()=>{});audio.current=null}
@@ -84,16 +93,19 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   function launch(old?:Resume){
     sound("select")
     const start=old?.start??{hero,mode,seed:mode==="daily"?Number(date.replaceAll("-","")):Math.floor(Math.random()*4294967296)}
-    const data=old??{start,run:night?makeNight(start):createTactic(start,guild)}
+    const data:Resume=old??{start,date,run:night?makeNight(start):createTactic(start,guild)}
     setHero(start.hero);setMode(start.mode);setConfirm(false)
     ended.current=false
-    setResume(null);setSession(data);setResult(null);write(prefix,data)
+    latest.current=data;setResume(null);setSession(data);setResult(null);write(prefix,data)
   }
   function save(run:object){
-    if(session&&!ended.current)write(prefix,{start:session.start,run})
+    if(session&&!ended.current){
+      latest.current={...session,run:run as Run}
+      write(prefix,latest.current)
+    }
   }
   function menu(){
-    setResume(read(prefix));setSession(null);setResult(null)
+    setResume(ended.current?null:latest.current);setSession(null);setResult(null)
     setConfirm(false);sound("select")
   }
   function finish(r:Result){
@@ -108,7 +120,7 @@ export function CatQuest({game,onBack}:{game:Game;onBack:()=>void}){
   const tools={sound,save,finish,reduced}
   const intro=!session||!!result
   const art="url("+assetPath("/cafe/game-"+game+".webp")+")"
-  const style={"--cover":art,"--atlas":"url("+assetPath("/cafe/quest-icons.webp")+")"} as CSSProperties
+  const style={"--cover":art,"--field":"url("+assetPath("/cafe/field-"+game+".webp")+")","--atlas":"url("+assetPath("/cafe/quest-icons.webp")+")"} as CSSProperties
   return <div data-testid={"quest-"+game} data-game={game} data-reduce={reduced} className={css.quest} style={style}>
     <div className={css.shell} data-intro={intro}>
       <header className={css.header}>

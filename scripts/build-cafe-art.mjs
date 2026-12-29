@@ -65,3 +65,12 @@ for(let n=0;n<36;n++){
 }
 await sharp({create:{width:960,height:960,channels:4,background:"#0000"}})
   .composite(layers).webp({quality:92}).toFile(target+"/quest-icons.webp")
+
+const fields=sharp("art/quest-fields.png")
+const size=await fields.metadata()
+for(const [i,id] of ["shop","guild"].entries()){
+  const h=Math.floor(size.height/2)
+  await fields.clone().extract({left:0,top:i*h+4,width:size.width,height:h-8})
+    .webp({quality:91}).toFile(target+"/field-"+id+".webp")
+}
+await sharp("art/quest-moon.png").webp({quality:93}).toFile(target+"/field-survivor.webp")

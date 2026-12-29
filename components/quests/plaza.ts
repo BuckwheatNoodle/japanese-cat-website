@@ -2,44 +2,6 @@ import * as T from "three"
 import { assetPath } from "@/lib/utils"
 import { orbit, type Night } from "./night"
 
-function mosaic(){
-  const canvas=document.createElement("canvas")
-  canvas.width=canvas.height=2048
-  const g=canvas.getContext("2d")!
-  g.fillStyle="#2e2864";g.fillRect(0,0,2048,2048)
-  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
-    const dx=x*64,dy=y*64
-    g.fillStyle=["#49438d","#494891","#514898","#464894"][(x*x+3*y+x*y)%4]
-    g.beginPath();g.roundRect(dx+1,dy+1,62,62,10);g.fill()
-    g.strokeStyle="#8279c977";g.lineWidth=2;g.stroke()
-    if((x*17+y*13)%7===0){
-      g.save();g.translate(dx+32,dy+32)
-      g.fillStyle="#9386e588"
-      for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(-4,0);g.lineTo(0,-15);g.lineTo(4,0);g.lineTo(0,5);g.fill()}
-      g.restore()
-    }
-  }
-  const glow=g.createRadialGradient(1024,1024,40,1024,1024,1250)
-  glow.addColorStop(0,"#4186cf80");glow.addColorStop(1,"#39245dcc")
-  g.fillStyle=glow;g.fillRect(0,0,2048,2048)
-  g.translate(1024,1024)
-  for(const radius of [242,260,480,490,824]){
-    g.beginPath();g.arc(0,0,radius,0,Math.PI*2)
-    g.lineWidth=radius===260?11:3
-    g.strokeStyle="#f6cda15e";g.stroke()
-  }
-  for(let i=0;i<12;i++){
-    g.rotate(Math.PI/6)
-    g.fillStyle="#ffe1ae70";g.beginPath();g.moveTo(0,218);g.lineTo(-11,250);g.lineTo(0,282);g.lineTo(11,250);g.fill()
-    g.strokeStyle="#fff3d72e"
-    g.beginPath();g.moveTo(0,226);g.lineTo(124,-57);g.lineTo(0,-109);g.stroke()
-    g.beginPath();g.arc(0,480,14,0,Math.PI*2);g.fill()
-  }
-  g.lineWidth=7;g.strokeStyle="#ffc4e9";g.strokeRect(-907,-907,1814,1814)
-  const tex=new T.CanvasTexture(canvas)
-  tex.colorSpace=T.SRGBColorSpace
-  return tex
-}
 export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
   const renderer=new T.WebGLRenderer({canvas:el,alpha:false,antialias:true,powerPreference:"high-performance"})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-9,9,10,-10,.1,100)
@@ -47,7 +9,8 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
   scene.add(new T.HemisphereLight(0xfffaff,0xff9ad6,1.9))
   const key=new T.DirectionalLight(0xfff5d6,2.35);key.position.set(-4,8,3);scene.add(key)
   const rim=new T.DirectionalLight(0x98faff,2.1);rim.position.set(4,4,-4);scene.add(rim)
-  const floor=mosaic()
+  const floor=new T.TextureLoader().load(assetPath("/cafe/field-survivor.webp"))
+  floor.colorSpace=T.SRGBColorSpace
   const ground=new T.Mesh(new T.PlaneGeometry(32,32),new T.MeshBasicMaterial({map:floor}))
   ground.rotation.x=-Math.PI/2;scene.add(ground)
   const resources=new Set<T.BufferGeometry|T.Material|T.Texture>()
@@ -76,7 +39,7 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
       solid(lane,ball,tone,x,.38,-14.8,.56)
     }
   }
-  const cat=new T.Group();scene.add(cat)
+  const cat=new T.Group();scene.add(cat);cat.scale.setScalar(1.12)
   const fur=["#3a3257","#ffa643","#fff6ef"][hero],cloth=["#9b4cfd","#20c7b1","#fb62a6"][hero]
   const head=new T.Group();cat.add(head);head.position.set(0,.97,0)
   solid(cat,cone,cloth,0,.52,-.11,.56,.82,.48)
@@ -97,6 +60,16 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
   }
   solid(cat,ball,cloth,0,.69,.04,.47,.17,.44)
   solid(cat,ball,"#ffd23f",0,.63,.476,.112)
+  if(hero===2){
+    for(let i=-1;i<=1;i++)solid(head,cone,"#ffbd42",i*.16,.552,0,.11,i===0?.39:.27)
+    solid(head,ball,"#ff5caf",0,.55,.1,.07)
+  }else{
+    const hat=new T.Group();hat.position.set(-.115,.485,-.09);hat.rotation.z=.21;head.add(hat)
+    solid(hat,ball,cloth,0,0,0,.62,.06,.47)
+    solid(hat,cone,cloth,0,.25,0,.429,.643,.391)
+    solid(hat,ball,"#ffd450",0,.135,.304,.113)
+    solid(hat,ball,"#ffe192",0,.58,0,.075)
+  }
   const tail=solid(cat,ball,fur,0,.48,-.5,.105,.105,.39)
   const atlas=keep(new T.TextureLoader().load(assetPath("/cafe/quest-icons.webp")))
   atlas.colorSpace=T.SRGBColorSpace
@@ -140,18 +113,18 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
       prevW=w;prevH=h
       renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(1450000/(w*h))))
       renderer.setSize(w,h,false)
-      const vh=Math.max(11,Math.min(21,14*h/w+4))
+      const vh=Math.max(11,Math.min(18.2,14*h/w+4))
       camera.top=vh/2;camera.bottom=-vh/2;camera.left=-vh*w/h/2;camera.right=-camera.left
       camera.updateProjectionMatrix()
     }
     // Orthographic camera and tilted face keep the kitten readable when moving up.
-    const px=r.x*.89,py=r.y*.92
+    const px=r.x*.95,py=r.y*.90
     camera.position.set(px,24,py+15);camera.lookAt(px,0,py)
     const t=reduced?0:r.time
     const stride=moving?Math.sin(t*19):0
     cat.position.set(r.x,.08+Math.abs(stride)*.085+Math.sin(t*4)*.03,r.y)
     cat.rotation.set(-.26,r.face*.32,-stride*.055)
-    head.rotation.x=-.44
+    head.rotation.x=-.64
     tail.rotation.y=Math.sin(t*5)*.64
     feet[0].position.z=.16+stride*.2;feet[1].position.z=.16-stride*.2
     a=b=c=0
@@ -161,12 +134,12 @@ export function plaza(el:HTMLCanvasElement,hero:number,reduced:boolean){
     for(const m of r.mobs){
       const z=m.size
       shadow(m.x,m.y,z*.95)
-      sprite(m.id+30,m.x,m.y,z+.13+Math.sin(t*4+m.x)*.083,z*2.36*(m.flash>0?1.1:1))
+      sprite(m.id+30,m.x,m.y,z+.13+Math.sin(t*4+m.x)*.083,z*2.62*(m.flash>0?1.1:1))
       if(m.wind>0||m.frost>0||m.boss)ring(m.x,m.y,z*1.1,m.wind>0?"#ff5545":m.frost>0?"#5dfbff":"#ffc642")
       if(m.wind>0)sprite(3,m.x,m.y,2*z+.6,.54)
     }
-    for(const p of r.drops)sprite(14,p.x,p.y,.19,.33)
-    for(const p of r.shots)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.44)
+    for(const p of r.drops)sprite(14,p.x,p.y,.19,.42)
+    for(const p of r.shots)sprite(p.kind<0?3:p.kind===4?5:12,p.x,p.y,.47,p.kind<0?.65:.56)
     for(const p of orbit(r))sprite(3,p.x,p.y,.5,.74)
     for(const p of r.warnings){
       ring(p.x,p.y,1.65,"#ff4969");ring(p.x,p.y,Math.max(.02,1.65*(1-p.t/1.4)),"#ffaf75")
