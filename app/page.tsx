@@ -68,10 +68,13 @@ function MiyukiCatApp() {
     setRecommendation(ACTIVITY_TABS[new Date().getDate() % ACTIVITY_TABS.length])
   }, [])
 
+  useEffect(() => {
+    const activity = activeView === "soda" ? "games" : activeView
+    if (ACTIVITY_TABS.includes(activity as ActivityTab)) setLastActivity(activity as ActivityTab)
+  }, [activeView])
+
   const changeView = useCallback((view: ViewId, historyMode: "push" | "replace" = "push") => {
     setActiveView(view)
-    if (view === "soda") setLastActivity("games")
-    if (ACTIVITY_TABS.includes(view as ActivityTab)) setLastActivity(view as ActivityTab)
     const nextHash = `#${view}`
     if (historyMode === "replace") window.history.replaceState(null, "", nextHash)
     else if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash)
@@ -83,16 +86,12 @@ function MiyukiCatApp() {
     const initialView = window.location.hash.slice(1)
     const initial = isViewId(initialView) ? initialView : "home"
     setActiveView(initial)
-    if (initial === "soda") setLastActivity("games")
-    if (ACTIVITY_TABS.includes(initial as ActivityTab)) setLastActivity(initial as ActivityTab)
     window.history.replaceState(null, "", `#${initial}`)
 
     const syncView = () => {
       const next = window.location.hash.slice(1)
       if (isViewId(next)) {
         setActiveView(next)
-        if (next === "soda") setLastActivity("games")
-        if (ACTIVITY_TABS.includes(next as ActivityTab)) setLastActivity(next as ActivityTab)
         window.scrollTo({ top: 0, behavior: "auto" })
         window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
       }

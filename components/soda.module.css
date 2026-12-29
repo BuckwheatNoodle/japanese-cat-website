@@ -7,7 +7,7 @@
   border: 2px solid var(--skin-line);
   background: var(--skin-paper);
   box-shadow: var(--skin-shadow-soft);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .shop::before {
@@ -125,6 +125,7 @@
 .rules { color: var(--skin-ink-soft); margin-bottom: 0; }
 .primary, .secondary { width: 100%; min-height: 50px; border-radius: 16px; font-weight: bold; }
 .primary { background: var(--skin-action); color: white; box-shadow: 0 4px var(--skin-coral-strong); }
+.primary[aria-disabled="true"] { opacity: .6; cursor: default; }
 .secondary { background: var(--skin-paper-warm); border: 1px solid var(--skin-line); }
 .result { display: grid; gap: 14px; margin: 20px auto 0; text-align: center; }
 .result h3, .result strong { color: var(--skin-coral-ink); font-weight: 900; font-size: 1.15rem; }
@@ -133,6 +134,11 @@
 .gallery h4 { font-weight: 900; }
 .gallery > div { display: flex; overflow-x: auto; gap: 8px; padding: 8px; }
 .gallery button { flex: 0 0 86px; display: grid; justify-items: center; align-content: center; }
+
+@media (min-height: 740px) and (min-width: 360px) {
+  .counter { position: sticky; top: 0; z-index: 1; }
+  .hints button, .shop .picker button { scroll-margin-block: 310px 110px; }
+}
 
 @media (min-width: 520px) {
   .ticket dl div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; padding-block: 6px; }

@@ -43,7 +43,7 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
   }, [round, served, replay])
 
   function serve() {
-    if (served) return
+    if (served || feedback) return
     const wrong = mismatches(draft, order)
     if (wrong.length) {
       setMisses(misses + 1)
@@ -134,9 +134,12 @@ function Shift({ replay, onReplay, onOpenRoom }: { replay: number; onReplay: () 
                   </button>
                 )}
               </div>
-              <IngredientPicker recipe={draft} onChange={(recipe) => { setDraft(recipe); setFeedback("") }} />
+              <IngredientPicker recipe={draft} onChange={(recipe) => {
+                if (menuId(recipe) !== menuId(draft)) setFeedback("")
+                setDraft(recipe)
+              }} />
               <p role="status" className={css.feedback}>{feedback || "メモに合わせて、材料を選んでね。"}</p>
-              <button type="button" className={css.primary} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
+              <button type="button" className={css.primary} aria-disabled={Boolean(feedback)} onClick={serve}>{guest.name}に渡す <ArrowRight size={18} /></button>
               <p className={css.rules}>一杯につき星3つからスタート。お直しやヒントで星が1つ減るよ。何度やり直しても最後の星は残るよ。</p>
             </>
           )}
