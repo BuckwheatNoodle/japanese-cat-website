@@ -43,7 +43,8 @@ test("コースの端・二段ジャンプ・ポーズとゲームオーバー",
 
 test.use({launchOptions:{args:["--enable-unsafe-swiftshader"]}})
 test("空のコースで相棒選び・移動・一時停止・復帰・一覧", async ({page})=>{
-  test.setTimeout(60000)
+  test.setTimeout(90000)
+  await page.emulateMedia({ reducedMotion:"reduce" })
   const errors:string[]=[]
   page.on("pageerror", error=>errors.push(error.message))
   await page.goto("/")

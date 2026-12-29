@@ -19,15 +19,17 @@ function starShape() {
   const s = new T.Shape()
   const points = Array.from({ length: 10 }, (_, i) => {
     const a = i * Math.PI / 5
-    return new T.Vector2(Math.sin(a), Math.cos(a)).multiplyScalar(i % 2 ? .53 : .99)
+    return new T.Vector2(Math.sin(a), Math.cos(a)).multiplyScalar(i % 2 ? .45 : 1.02)
   })
-  const first = points[9].clone().lerp(points[0], .5)
-  s.moveTo(first.x, first.y)
   points.forEach((p, i) => {
-    const end = p.clone().lerp(points[(i + 1) % 10], .5)
+    const start = p.clone().lerp(points[(i + 9) % 10], .22)
+    const end = p.clone().lerp(points[(i + 1) % 10], .22)
+    if (i === 0) s.moveTo(start.x, start.y)
+    else s.lineTo(start.x, start.y)
     s.quadraticCurveTo(p.x, p.y, end.x, end.y)
   })
-  return puff(s, .16, .12)
+  s.closePath()
+  return puff(s, .18, .102)
 }
 
 export function models() {
@@ -39,7 +41,13 @@ export function models() {
     }))
     return materials.get(color)!
   }
-  const sphere = new T.SphereGeometry(1, 24, 16)
+  const sphere = new T.SphereGeometry(1, 32, 20)
+  const detail = new T.SphereGeometry(1, 14, 10)
+  const bolt = new T.Shape()
+  bolt.moveTo(.02,.29)
+  for (const [x,y] of [[-.19,-.035],[-.025,-.035],[-.095,-.32],[.2,.07],[.045,.07],[.16,.29]]) bolt.lineTo(x,y)
+  bolt.closePath()
+  const boltGeo = puff(bolt,.042,.015)
   const star = starShape()
   const ears = new T.Shape()
   ears.moveTo(-.34, 0)
@@ -61,7 +69,7 @@ export function models() {
     return shape
   }
   function ball(parent: T.Object3D, color: string, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) {
-    return mesh(parent, sphere, color, x, y, z, sx, sy, sz)
+    return mesh(parent, Math.max(sx,sy,sz) < .48 ? detail : sphere, color, x, y, z, sx, sy, sz)
   }
 
   function kitten(root: T.Group, id: number) {
@@ -78,13 +86,13 @@ export function models() {
       }
       return wing
     })
-    const board = mesh(body,star,"#ffbf17",0,.75,.12,1.07,1.04,1.55)
-    board.rotation.x = -.22
-    for (let i=0; i<3; i++) ball(body,"#fff4a2",-.48+i*.09,.94+i*.028,.468,.044-i*.009)
-    const tail = group(body,.32,1.22,-.42)
+    const board = mesh(body,star,"#ffbf17",0,.76,.2,1.01,.98,1.4)
+    board.rotation.x = -.12
+    for (let i=0; i<3; i++) ball(body,"#fff4a2",-.57+i*.085,1.01+i*.012,.498,.044-i*.009)
+    const tail = group(body,.4,1.19,-.46)
     for (let i=0; i<12; i++) {
       const a = i * .18
-      ball(tail,i>=10 ? milk : (i%5<=1 ? stripe : fur),Math.sin(a)*.52,.34*(1-Math.cos(a)),-i*.077,.115+i*.003)
+      ball(tail,i>=10 ? milk : (i%5<=1 ? stripe : fur),Math.sin(a)*.69,.47*(1-Math.cos(a)),-i*.06,.115+i*.003)
     }
     ball(body,fur,0,1.64,-.04,.65,.75,.57)
     ball(body,milk,0,1.62,.28,.44,.47,.31)
@@ -93,7 +101,7 @@ export function models() {
       ball(body,fur,d*.34,1.59,.38,.205,.33,.21).rotation.z = d*.33
       ball(body,milk,d*.40,1.36,.48,.215,.175,.21)
     }
-    ball(body,scarf,0,1.92,.01,.69,.17,.63)
+    ball(body,scarf,0,1.90,.01,.68,.165,.63)
     const ribbon = group(body,-.33,1.89,-.46)
     ball(ribbon,scarf,-.28,.05,-.5,.16,.095,.62).rotation.y = .51
     ball(ribbon,scarf,-.13,.14,-.40,.135,.07,.49).rotation.x = .32
@@ -101,17 +109,17 @@ export function models() {
 
     const head = group(body,0,2.54,.015)
     const eyes = group(head,0,-.025,0)
-    ball(head,fur,0,0,0,1.03,.85,.84)
+    ball(head,fur,0,0,0,1.05,.85,.84)
     for (const d of [-1,1]) {
       const ear = group(head,d*.58,.51,-.03)
       ear.rotation.z = -d*.44
       mesh(ear,earGeo,fur,0,0,0)
       mesh(ear,earGeo,"#ff92a3",0,.115,.124,.62,.63,.43)
       ball(head,milk,d*.15,-.25,.765,.245,.17,.105)
-      ball(head,"#ff8b94",d*.62,-.216,.651,.165,.073,.041).rotation.y = d*.65
-      const iris = group(eyes,d*.414,.04,.739)
+      ball(head,"#ff8b94",d*.62,-.216,.651,.16,.068,.033).rotation.y = d*.65
+      const iris = group(eyes,d*.409,.047,.739)
       iris.rotation.y = d*.38
-      ball(iris,"#321e26",0,0,0,.209,.24,.102)
+      ball(iris,"#321e26",0,0,0,.222,.25,.102)
       ball(iris,eye,0,-.025,.041,.18,.193,.081)
       ball(iris,"#25192a",0,.021,.082,.146,.156,.065)
       ball(iris,"#ffffff",-.055,.077,.143,.054)
@@ -138,7 +146,7 @@ export function models() {
       head.rotation.z = .048 * Math.sin(time * 2.3) - bank*.13
       head.rotation.y = bank*.3 + .075*Math.sin(time*1.4)
       eyes.scale.y = Math.max(.055, Math.min(1, Math.abs(time%3.8 - 2.8) * 11))
-      tail.rotation.y = Math.cos(time*3)*.48
+      tail.rotation.y = -.38 + Math.cos(time*3)*.32
       tail.rotation.z = .2 + Math.sin(time*2.5)*.48
       ribbon.rotation.x = Math.sin(time*8)*.18
       wings.forEach((wing, i) => wing.rotation.z = (i ? 1 : -1)*(.12 + Math.sin(time*(happy?15:7))*.21))
@@ -154,7 +162,7 @@ export function models() {
       ball(parent,"#372352",d*.24,.146,.586,.18,.048,.038).rotation.z=d*.39
     }
     ball(parent,"#342245",0,-.18,.534,.095,.046,.04)
-    mesh(parent,star,"#ffbf17",0,-.5,.31,.24)
+    mesh(parent,boltGeo,"#ffbf17",0,-.54,.41,.85)
   }
   return { kitten, ball, mesh, star, heartGeo, sphere, storm, paint }
 }

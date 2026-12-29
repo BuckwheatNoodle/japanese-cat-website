@@ -23,10 +23,12 @@ export function SkyDash({ onBack, onHome }: Props) {
   const [pilot, setPilot] = useState(0)
   const [audio] = useState(() => new SkyAudio())
   const [failed, setFailed] = useState(false)
+  const [record, setRecord] = useState(false)
   const [saved, setSaved] = useState(true)
   const [note, setNote] = useState("")
   const [hud, setHud] = useState(() => snapshot(new SkyRace(0,()=>{})))
   const [ready, setReady] = useState(false)
+  const previousBest = useRef(0)
   const canvas = useRef<HTMLCanvasElement>(null)
   const race = useRef<SkyRace | null>(null)
   const settings = state.settings
@@ -91,21 +93,25 @@ export function SkyDash({ onBack, onHome }: Props) {
       event.preventDefault()
       r.act(action)
     }
-    let drawn = false
+    let slowFrames = 0
+    let drawnPhase: SkyRace['status'] | undefined
     function draw(now: number) {
       frame = requestAnimationFrame(draw)
       const reduce = media.matches || current.current.settings.reducedMotion
       const playing = r.status === "running"
-      if (drawn && !playing && (r.status === "paused" || reduce)) { last = now; return }
-      if (!playing && drawn && now-last<32) return
+      if (drawnPhase === r.status && !playing && (r.status === "paused" || reduce)) { last = now; return }
+      if (!playing && drawnPhase === r.status && now-last<32) return
       const seconds = last ? Math.min(.1,Math.max(0,(now-last)/1000)) : 0
       last = now
       clock += seconds
       burst = Math.max(0,burst-seconds)
       if (notice && (notice -= seconds) <= 0) { notice = 0; setNote("") }
       if (playing) {
+        slowFrames = seconds > .044 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+        if (slowFrames === 10) { world.simplify(); slowFrames = 0 }
         r.advance(seconds)
         if (r.status === "lost" || r.status === "won") {
+          setRecord(r.score > previousBest.current)
           setSaved(current.current.recordEvent({
             type: "game.completed", gameId: raceKey(course), score: r.score,
             eventId: createEventId("sky"), occurredAt: new Date().toISOString(), won: r.status === "won",
@@ -114,9 +120,9 @@ export function SkyDash({ onBack, onHome }: Props) {
         if (r.status !== "running" || now - published > 50) { setHud(snapshot(r)); published = now }
       }
       world.draw(clock,reduce,burst)
-      drawn = true
+      drawnPhase = r.status
     }
-    const invalidate = () => { drawn = false }
+    const invalidate = () => { drawnPhase = undefined }
     const resize = new ResizeObserver(invalidate)
     resize.observe(el)
     el.addEventListener("webglcontextlost",lost)
@@ -142,12 +148,13 @@ export function SkyDash({ onBack, onHome }: Props) {
     if (!r) return
     audio.unlock()
     if (status === "running" && r.status !== "paused") {
+      previousBest.current = best
       Object.assign(r,new SkyRace(course,r.emit))
       audio.play("jump")
       setNote("")
       setSaved(true)
     }
-    if (status === "ready") { Object.assign(r,new SkyRace(course,r.emit)); setNote("") }
+    if (status === "ready") { Object.assign(r,new SkyRace(course,r.emit)); setNote(""); setRecord(false) }
     r.status = status
     setHud(snapshot(r))
   }
@@ -228,6 +235,7 @@ export function SkyDash({ onBack, onHome }: Props) {
           </button>)}
       </div>
     </> : <div className={paused?css.problem:css.dock}>
+      {!paused && record && saved && <strong className={css.name}><Trophy size={15}/> 自己ベスト！</strong>}
       <h2 aria-live="polite">{paused?"ひとやすみ":title}</h2>
       {paused ? <p>左右にスワイプで移動。タップでジャンプ！<br/>キーボードは ← → とスペースキー</p> :
         <p><Sparkles size={18}/>{hud.stars} 個　{hud.meters} m　{hud.score} 点</p>}

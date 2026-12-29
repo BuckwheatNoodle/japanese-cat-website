@@ -94,6 +94,11 @@ export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recom
             <span className="sr-only">美雪のねこカフェ、今日も開店中</span>
             <span aria-hidden="true">きょうは何して<br /><em>あそぶ？</em><PawPrint fill="currentColor" /></span>
           </h2>
+          <button type="button" data-cue="shine" className={styles.sky} onClick={onOpenSky}>
+            <Image src={assetPath("/cafe/sky.webp")} alt="" width={240} height={160} />
+            <span><small>3D アクション</small><strong>にゃんこスカイダッシュ</strong></span>
+            <ArrowRight aria-hidden="true" />
+          </button>
           <div className={styles.offers}>
             <button type="button" data-cue="fizz" className={styles.invite} onClick={onOpenSoda}>
               <span className={styles.sample} aria-hidden="true">
@@ -116,12 +121,6 @@ export function Hero({ pets, onPet, onNavigate, visitedTabs, lastActivity, recom
           </div>
         </div>
       </div>
-
-      <button type="button" data-cue="shine" className={styles.sky} onClick={onOpenSky}>
-        <Image src={assetPath("/cafe/sky.webp")} alt="" width={240} height={160} />
-        <span><small>3D アクション</small><strong>にゃんこスカイダッシュ</strong></span>
-        <ArrowRight aria-hidden="true" />
-      </button>
 
       <div className={styles.activities}>
         {activities.map((item) => (

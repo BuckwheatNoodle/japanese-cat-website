@@ -48,6 +48,7 @@
   background: #fffcf3f5; border: 3px solid white;
 }
 .name {
+  display: flex; align-items: center; gap: 5px;
   position: absolute; left: 50%; transform: translate(-50%,-70%); top: -9px;
   padding: 3px 19px; border-radius: 30px; background: #593180; color: white;
   font-size: clamp(.82rem,1.95dvh,1.18rem); white-space: nowrap; border: 3px solid white;
@@ -110,6 +111,13 @@
   .controls { width:94%; }
   .controls button { width:54px; height:54px; }
   .controls button:nth-child(2) { position:absolute; right:76px; width:120px; }
-  .message { bottom:auto; top:33%; }
+  .message { bottom:22%; left:12px; transform:none; font-size:.71rem; max-width:24%; white-space:normal; }
+  .meter { width:25%; position:absolute; right:58px; top:0; }
+  .chain { top:var(--edge); left:77px; transform:none; font-size:.73rem; gap:3px; }
+  .chain svg { width:13px; }
+  .chain progress { width:32px; }
+  .meter span { gap:0; }
+  .meter svg { width:14px; }
+  .meter strong { font-size:.8rem; }
   .links button { padding:5px; }
 }

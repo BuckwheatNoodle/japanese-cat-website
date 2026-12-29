@@ -24,7 +24,7 @@ jobs:
       - name: Render in new browsers on localhost
         timeout-minutes: 3
         run: |
-          npm run preview &
+          node scripts/serve-static.mjs --port 3030 &
           sleep 2
           node scripts/check-sky.mjs
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -34,7 +34,7 @@ jobs:
         working-directory: review-target
         run: |
           mkdir -p docs/sky-review
-          for name in pc-home phone-home phone-select pc-select small-select wide-select phone-play pc-play small-play wide-play; do
+          for name in pc-home phone-home phone-select pc-select small-select wide-select phone-play pc-play small-play wide-play phone-result; do
             cp "../docs/sky-review/$name.jpg" "docs/sky-review/$name.jpg"
             git add -- "docs/sky-review/$name.jpg"
           done

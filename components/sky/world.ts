@@ -50,7 +50,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
 
   // Batch the cloud banks, candy trees, balloons and deck markings.
   const dummy = new T.Object3D()
-  const cloudGeo = new T.SphereGeometry(1,12,9)
+  const cloudGeo = new T.SphereGeometry(1,14,9)
   const orbs = new T.InstancedMesh(cloudGeo,new T.MeshPhongMaterial({shininess:14}),850)
   const blocks = new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),140)
   const twinkles = new T.InstancedMesh(star,paint("#ffbf17"),70)
@@ -73,7 +73,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const accents = [["#ff6182","#45d7c6","#ffbf35"],["#ef556c","#ffac4b","#e270bd"],["#9b56ee","#36d6d4","#5789ff"]][race.course]
   const pickups = Array.from({length:20},()=>mesh(scene,star,"#ffbf17",0,0,0,.62))
   const hearts = Array.from({length:3},()=>mesh(scene,heartGeo,"#fc4370",0,0,0,.73))
-  const storms = Array.from({length:17},()=>{ const g=group(scene); storm(g); return g })
+  const storms = Array.from({length:14},()=>{ const g=group(scene); storm(g); return g })
   const arch = group(scene)
   for (const d of [-1,1]) {
     ball(arch,"#ff6792",d*4,2.35,0,.19,3.1,.19)
@@ -86,12 +86,12 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
   const trails = Array.from({length:5},(_,i)=>mesh(scene,cube,["#ff679a","#ff9939","#fff38e","#42e9af","#64c0ff"][i],0,0,0,.15,.055,4))
   const flicker = Array.from({length:15},(_,i)=>mesh(scene,star,i%2?"#ffbf17":"#fff5b6",0,0,0,.10))
 
-  let aspect = 1, height = 1
+  let aspect = 1, height = 1, pixelBudget = 1400000
   function resize() {
     const width = Math.max(1,canvas.clientWidth)
     height = Math.max(1,canvas.clientHeight)
     aspect = width / height
-    renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio,Math.sqrt(1600000/(width*height))))
+    renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio,Math.sqrt(pixelBudget/(width*height))))
     renderer.setSize(width,height,false)
     camera.aspect = aspect
   }
@@ -112,7 +112,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     const curve = (z: number) => reduced ? 0 : 6.6*Math.sin(z*.058 + travel*.038) * Math.min(1,Math.max(0,z-4)**2/1100)
     if (statue) {
       camera.fov = 44
-      camera.position.set(0,1.34,10.25)
+      camera.position.set(0,1.34,10.48)
       camera.rotation.set(.045,0,0)
       const wide = height <= 570 && aspect > 1
       camera.setViewOffset(aspect*height,height,wide?aspect*height*.24:0,height*(wide?-.05:menu?.085:.135),aspect*height,height)
@@ -121,7 +121,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       camera.fov = (portrait ? 62 : 49) + (boost && !reduced ? 5 : 0)
       const depth = portrait ? Math.max(8.6,5.4/aspect) : 7.7
       camera.position.set(lane*.32, depth*.64+jump*.16,depth)
-      camera.rotation.set(portrait ? -.29 : -.319,0,-bank*.023)
+      camera.rotation.set(portrait ? -.29 : -.325,0,-bank*.023)
     }
     camera.updateProjectionMatrix()
     player.scale.setScalar(statue ? Math.min(1,aspect*1.87,height < 640 ? .80 : 1) : portrait ? .65 : .62)
@@ -147,8 +147,8 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
         if(i%2===0) instance(blocks,"#fffbf7",bend+d*1.275,.012,-z,.28,.02,.58)
         const base = bend + d*(7.7+Math.cos(i*9+d)*1.2)
         for(let k=0;k<5;k++) {
-          const x=base + d*(k*2.9-1)
-          const y= -1.9 + Math.sin(i*2.3+k*1.6+d)*.91 + k*.44
+          const x=base + d*(k*2.9-.37)
+          const y= -2.22 + Math.sin(i*2.3+k*1.6+d)*.91 + k*.44
           instance(orbs, k%2 ? cloudTint : fog, x,y,-z,2.5,1.84,2.8)
         }
         if(i%3===1) {
@@ -156,9 +156,9 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
           const top = 2+Math.sin(i+d)*1.1
           instance(orbs,"#fff5d8",base,-.9,-z,.16,top+1,.16)
           instance(orbs,color,base,top,-z,1.05,1.05,.65)
-          instance(orbs,"#fff4da",base,top,-z+.14,.76,.76,.57)
-          instance(orbs,color,base,top,-z+.5,.48,.48,.32)
-          instance(twinkles,"#ffffff",base,top,-z+.82,.24)
+          instance(orbs,"#fff4da",base,top,-z+.35,.73,.73,.46)
+          instance(orbs,color,base,top,-z+.62,.49,.49,.27)
+          instance(twinkles,"#ffffff",base,top,-z+.92,.26)
         }
         if(i%5===0) {
           const x=base+d*4.6
@@ -185,6 +185,7 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
       const hazard=item.kind==="cloud"
       const obj=hazard?storms[a++]:item.kind==="star"?pickups[b++]:hearts[c++]
       const x=curve(z)+item.lane*laneWidth
+      if (!boost) instance(orbs,hazard ? "#865d90" : "#df9963",x,.017,-z,hazard ? .84 : .39,.021,hazard ? .48 : .22)
       const magnet = !hazard && boost ? Math.max(0,1-z/9) : 0
       obj.position.set(x+(lane-x)*magnet,(hazard?.76:1.12)+Math.sin(motion*4+i)*.09+magnet*jump,-z)
       obj.rotation.set(0,hazard?0:Math.sin(motion*4+i)*.65,hazard?Math.sin(motion*3+i)*.07:motion*.8)
@@ -226,5 +227,10 @@ export function createWorld(canvas: HTMLCanvasElement, race: SkyRace, pilot: num
     materials.forEach(mat=>mat.dispose())
     renderer.dispose()
   }
-  return { draw, dispose }
+  function simplify() {
+    if (pixelBudget <= 420000) return
+    pixelBudget = Math.max(420000, pixelBudget * .56)
+    resize()
+  }
+  return { draw, dispose, simplify }
 }

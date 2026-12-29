@@ -230,3 +230,31 @@
   .sky svg { width: 23px; height: 23px; margin-right: 2%; padding: 3px; flex-shrink: 0; }
   .sky img { width: 28%; min-height: 62px; align-self: stretch; }
 }
+
+.sky { width: 100%; border-width: 2px; border-radius: 18px; }
+.sky img { width: 29%; object-position: center; min-height: 60px; }
+.sky strong { font-size: clamp(.8rem,3.5vw,1.17rem); }
+.sky svg { width: 24px; height: 24px; flex-shrink: 0; padding: 3px; margin-right: 2%; }
+.sky small { font-size: .68rem; }
+@media (min-width:780px) {
+  .welcome { gap:clamp(10px,1.55vw,20px); padding: 12px clamp(12px,2.4vw,30px); }
+  .welcome h2 { font-size:clamp(1.24rem,2.47vw,1.82rem); }
+  .welcome br { display:none; }
+  .sky strong { font-size: clamp(.83rem,1.45vw,1.13rem); }
+  .sky img { max-height: 91px; }
+}
+@media (min-width:780px) and (max-width:940px) {
+  .welcome { gap:10px; }
+  .sample,.print { width: 65px; margin-top:-5px; }
+  .inviteCopy strong { font-size:.78rem; }
+}
+@media (max-width:779px){
+  .welcome { gap: 10px; padding-top:7px; }
+  .offers { margin-top:4px; }
+}
+@media (max-width:370px){
+  .welcome { gap: 5px; }
+  .sky small { font-size:.61rem; }
+  .sky strong { font-size:.72rem; }
+  .sky img { min-height:51px; }
+}
