@@ -54,7 +54,7 @@ test("画面幅を変えても表紙とアイコンが収まる", async ({ page 
 test("ゲームの看板イラストが読み込める", async ({ page }) => {
   await page.goto("/#games")
   const covers = page.getByTestId("game-card").locator("img")
-  await expect(covers).toHaveCount(8)
+  await expect(covers).toHaveCount(9)
   for (const cover of await covers.all()) {
     await cover.scrollIntoViewIfNeeded()
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)

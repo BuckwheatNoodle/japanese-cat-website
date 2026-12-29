@@ -16,17 +16,18 @@ import { RoomStudio, ROOM_ITEM_CATALOG } from "@/components/room-studio"
 import type { ActivityTab } from "@/components/home-passport"
 import type { ActionCheck } from "@/lib/progression"
 
+const SkyDash = dynamic(() => import("@/components/sky/sky-dash").then((m) => m.SkyDash), { ssr: false, loading: () => <FeatureLoading /> })
 const ColoringBook = dynamic(() => import("@/components/coloring-book").then((module) => module.ColoringBook), { loading: () => <FeatureLoading /> })
 const CatFortune = dynamic(() => import("@/components/cat-fortune").then((module) => module.CatFortune), { loading: () => <FeatureLoading /> })
 const PictureDiary = dynamic(() => import("@/components/picture-diary").then((module) => module.PictureDiary), { loading: () => <FeatureLoading /> })
 const SettingsCenter = dynamic(() => import("@/components/settings-center").then((module) => module.SettingsCenter), { loading: () => <FeatureLoading /> })
 const ParentEditor = dynamic(() => import("@/components/parent-editor").then((module) => module.ParentEditor), { loading: () => <FeatureLoading /> })
 
-type AuxiliaryView = "trip" | "soda" | "club" | "room" | "collections" | "settings" | "parent"
+type AuxiliaryView = "sky" | "trip" | "soda" | "club" | "room" | "collections" | "settings" | "parent"
 type ViewId = TabId | AuxiliaryView
 
 const TAB_IDS: TabId[] = ["home", "games", "coloring", "fortune", "diary"]
-const VIEW_IDS: ViewId[] = [...TAB_IDS, "trip", "soda", "club", "room", "collections", "settings", "parent"]
+const VIEW_IDS: ViewId[] = [...TAB_IDS, "sky", "trip", "soda", "club", "room", "collections", "settings", "parent"]
 const ACTIVITY_TABS: ActivityTab[] = ["games", "coloring", "fortune", "diary"]
 function FeatureLoading() {
   return <div className="feature-loading" role="status" aria-live="polite"><PawPrint aria-hidden="true" />ねこたちが準備しています…</div>
@@ -71,7 +72,7 @@ function MiyukiCatApp() {
   }, [])
 
   useEffect(() => {
-    const activity = activeView === "soda" || activeView === "trip" ? "games" : activeView
+    const activity = activeView === "sky" || activeView === "soda" || activeView === "trip" ? "games" : activeView
     if (ACTIVITY_TABS.includes(activity as ActivityTab)) setLastActivity(activity as ActivityTab)
   }, [activeView])
 
@@ -153,6 +154,12 @@ function MiyukiCatApp() {
     )
   }
 
+  if (activeView === "sky") {
+    return <main id="main-content" tabIndex={-1}>
+      <SkyDash onBack={() => changeView("games")} onHome={() => changeView("home")} />
+    </main>
+  }
+
   return (
     <div className="site-frame">
       <a className="skip-link" href="#main-content">本文へ移動</a>
@@ -169,6 +176,7 @@ function MiyukiCatApp() {
               onOpenClub={() => changeView("club")}
               onOpenSoda={() => changeView("soda")}
               onOpenTrip={() => changeView("trip")}
+              onOpenSky={() => changeView("sky")}
               visitedTabs={visitedTabs}
               lastActivity={lastActivity}
               recommendation={recommendation}
@@ -182,6 +190,7 @@ function MiyukiCatApp() {
               route={activeView}
               onOpenSoda={() => changeView("soda")}
               onOpenTrip={() => changeView("trip")}
+              onOpenSky={() => changeView("sky")}
               onBack={() => changeView("games")}
               onOpenRoom={() => changeView("room")}
             />
