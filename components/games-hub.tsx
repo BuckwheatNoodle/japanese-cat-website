@@ -3,9 +3,10 @@
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, PawPrint, WandSparkles } from "lucide-react"
+import { ArrowLeft, BrainCircuit, Camera, ChefHat, ChevronRight, Layers, Lightbulb, Puzzle, PawPrint, WandSparkles } from "lucide-react"
 import { assetPath } from "@/lib/utils"
 
+const PostcardGame = dynamic(() => import("./postcard-game").then((m) => m.PostcardGame), { loading: () => <p role="status">旅の支度をしています…</p> })
 const SodaGame = dynamic(() => import("./soda-game").then((m) => m.SodaGame), { loading: () => <p role="status">カフェの開店準備中…</p> })
 const CatGame = dynamic(() => import("@/components/cat-game").then((m) => m.CatGame))
 const CatQuiz = dynamic(() => import("@/components/cat-quiz").then((m) => m.CatQuiz))
@@ -43,6 +44,16 @@ const GAMES: GameDef[] = [
     icon: ChefHat,
     tone: "mint",
     component: null,
+  },
+  {
+    id: "trip",
+    title: "旅する絵はがき",
+    description: "絵をつなげて、旅先の三匹から手紙をもらおう",
+    detail: "パズル全6枚・3段階",
+    icon: Puzzle,
+    tone: "blush",
+    component: PostcardGame,
+    artSrc: "/cafe/trip-0.webp",
   },
   {
     id: "quiz",
@@ -93,15 +104,16 @@ const GAMES: GameDef[] = [
 ]
 
 type GamesHubProps = {
-  sodaOpen: boolean
+  route: "games" | "soda" | "trip"
+  onOpenTrip: () => void
   onOpenSoda: () => void
   onBack: () => void
   onOpenRoom: () => void
 }
 
-export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
+export function GamesHub({ route, onOpenTrip, onOpenSoda, onBack, onOpenRoom }: GamesHubProps) {
   const [localGame, setSelectedGame] = useState<string | null>(null)
-  const selectedGame = sodaOpen ? "soda" : localGame
+  const selectedGame = route === "games" ? localGame : route
   const backButtonRef = useRef<HTMLButtonElement | null>(null)
   const gameButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const returnToGameRef = useRef<string | null>(null)
@@ -121,7 +133,8 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
   const selectGame = (gameId: string | null) => {
     if (gameId) returnToGameRef.current = gameId
     if (gameId === "soda") return onOpenSoda()
-    if (sodaOpen) return onBack()
+    if (gameId === "trip") return onOpenTrip()
+    if (route !== "games") return onBack()
     setSelectedGame(gameId)
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       || document.documentElement.dataset.miyukiMotion === "reduced"
@@ -169,7 +182,7 @@ export function GamesHub({ sodaOpen, onOpenSoda, onBack, onOpenRoom }: GamesHubP
               data-tone={game.tone}
               onClick={() => selectGame(game.id)}
             >
-              <span className="game-choice-art" aria-hidden="true">
+              <span className="game-choice-art" data-game={game.id} aria-hidden="true">
                 <Image src={assetPath(game.artSrc ?? "/cafe/game-" + game.id + ".webp")} alt="" fill sizes="(max-width: 559px) 120px, 280px" />
                 <span className="game-choice-icon"><Icon /></span>
               </span>

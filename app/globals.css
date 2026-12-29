@@ -1983,7 +1983,7 @@ html[data-miyuki-contrast="high"] .cat-app {
 }
 
 .main-stage[data-screen="home"] { width: min(100%,1140px); padding-inline: clamp(12px, 2vw, 24px); }
-.main-stage[data-screen="games"], .main-stage[data-screen="soda"] { width: min(100%,1020px); }
+.main-stage[data-screen="trip"], .main-stage[data-screen="games"], .main-stage[data-screen="soda"] { width: min(100%,1020px); }
 .bottom-tabs {
   border-radius: 32px 32px 0 0;
   border: 2px solid white;
@@ -2037,3 +2037,7 @@ html[data-miyuki-contrast="high"] .cat-app {
   --skin-coral-ink: #731f1f !important;
 }
 html[data-miyuki-contrast="high"] .site-frame button { outline: 1px solid currentColor; outline-offset: -1px; }
+
+.game-choice-art[data-game="trip"] > img { padding: 5px; border-radius: 14%; transform: rotate(-5deg) scale(.86); }
+.main-stage[data-screen="trip"] .game-expanded { padding-top: 10px; }
+.main-stage[data-screen="trip"] .back-button { margin-bottom: 10px; }

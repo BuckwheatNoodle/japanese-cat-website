@@ -20,7 +20,7 @@ const ACTIVITIES: Array<{
   shortLabel: string
   description: string
 }> = [
-  { id: "games", label: "ゲーム攻略室", shortLabel: "ゲーム", description: "ソーダ屋さんや神経衰弱など、7つの遊びに挑戦！" },
+  { id: "games", label: "ゲーム攻略室", shortLabel: "ゲーム", description: "絵はがきパズルやソーダ屋さんなど、8つの遊びに挑戦！" },
   { id: "coloring", label: "カラー設計室", shortLabel: "ぬりえ", description: "配色と細部を自分で設計。作品は端末に自動保存されます。" },
   { id: "fortune", label: "今日のねこ占い", shortLabel: "占い", description: "名前ごとの結果と、今日のアドバイスを確認できます。" },
   { id: "diary", label: "美雪の事件記録", shortLabel: "日記", description: "美雪と三匹の猫の日々を短い記録で読めます。" },

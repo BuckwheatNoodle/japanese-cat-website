@@ -8,6 +8,7 @@ import styles from "./cafe-home.module.css"
 import { ArrowRight, ChevronRight, Heart, PawPrint, Sparkles } from "lucide-react"
 import type { TabId } from "@/components/bottom-tabs"
 import { HomePassport, type ActivityTab } from "@/components/home-passport"
+import { destination, postcardArt, postcards, tripId } from "@/lib/postcards"
 import { assetPath } from "@/lib/utils"
 
 type HeroProps = {
@@ -17,6 +18,7 @@ type HeroProps = {
   recommendation: ActivityTab
   onOpenClub: () => void
   onOpenSoda: () => void
+  onOpenTrip: () => void
 }
 
 const cats = [
@@ -32,7 +34,7 @@ const activities = [
   { id: "diary", label: "日記", short: "日記" },
 ] as const
 
-export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda }: HeroProps) {
+export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, onOpenClub, onOpenSoda, onOpenTrip }: HeroProps) {
   const { state, dailyMissions } = useProgression()
   const [pets, setPets] = useState([0, 0, 0])
   const [speaking, setSpeaking] = useState<number | null>(null)
@@ -46,6 +48,8 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, on
   const finished = dailyMissions.filter((mission) => mission.completed)
   const available = finished.filter((mission) => !mission.claimed).reduce((sum, mission) => sum + mission.reward, 0)
   const featured = state.room.menuCreations.find((item) => item.id === state.room.featuredMenuId)
+  const today = destination(state.daily.date)
+  const letters = postcards.filter((card) => state.stats.gameHighScores[tripId(card)]).length
   const best = state.stats.gameHighScores.soda
 
   return (
@@ -88,16 +92,26 @@ export function Hero({ onNavigate, visitedTabs, lastActivity, recommendation, on
             <span className="sr-only">美雪のねこカフェ、今日も開店中</span>
             <span aria-hidden="true">きょうは何して<br /><em>あそぶ？</em><PawPrint fill="currentColor" /></span>
           </h2>
-          <button type="button" data-cue="fizz" className={styles.invite} onClick={onOpenSoda}>
-            <span className={styles.sample} aria-hidden="true">
-              {featured ? <SodaGlass recipe={featured} width={124} /> : <Image src={assetPath("/cafe/game-soda.webp")} alt="" width={124} height={124} />}
-            </span>
-            <span className={styles.inviteCopy}>
-              <small><Sparkles size={14} aria-hidden="true" />{best ? "ベスト ★ " + best + " / 9" : "日替わりの注文"}</small>
-              <strong>三匹のソーダ屋さん</strong>
-              <span>お店をひらく <ArrowRight size={16} aria-hidden="true" /></span>
-            </span>
-          </button>
+          <div className={styles.offers}>
+            <button type="button" data-cue="fizz" className={styles.invite} onClick={onOpenSoda}>
+              <span className={styles.sample} aria-hidden="true">
+                {featured ? <SodaGlass recipe={featured} width={124} /> : <Image src={assetPath("/cafe/game-soda.webp")} alt="" width={124} height={124} />}
+              </span>
+              <span className={styles.inviteCopy}>
+                <strong>三匹のソーダ屋さん</strong>
+                <small>{best ? "ベスト ★ " + best + " / 9" : "日替わりの注文"}<ArrowRight size={14} aria-hidden="true" /></small>
+              </span>
+            </button>
+            <button type="button" data-cue="soft" className={styles.invite} onClick={onOpenTrip}>
+              <span className={styles.print} aria-hidden="true">
+                <Image src={assetPath(postcardArt(today))} alt="" width={96} height={96} />
+              </span>
+              <span className={styles.inviteCopy}>
+                <strong>旅する絵はがき</strong>
+                <small>{letters ? "手紙 " + letters + " / 6" : "絵合わせパズル"}<ArrowRight size={14} aria-hidden="true" /></small>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 

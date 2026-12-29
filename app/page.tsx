@@ -22,11 +22,11 @@ const PictureDiary = dynamic(() => import("@/components/picture-diary").then((mo
 const SettingsCenter = dynamic(() => import("@/components/settings-center").then((module) => module.SettingsCenter), { loading: () => <FeatureLoading /> })
 const ParentEditor = dynamic(() => import("@/components/parent-editor").then((module) => module.ParentEditor), { loading: () => <FeatureLoading /> })
 
-type AuxiliaryView = "soda" | "club" | "room" | "collections" | "settings" | "parent"
+type AuxiliaryView = "trip" | "soda" | "club" | "room" | "collections" | "settings" | "parent"
 type ViewId = TabId | AuxiliaryView
 
 const TAB_IDS: TabId[] = ["home", "games", "coloring", "fortune", "diary"]
-const VIEW_IDS: ViewId[] = [...TAB_IDS, "soda", "club", "room", "collections", "settings", "parent"]
+const VIEW_IDS: ViewId[] = [...TAB_IDS, "trip", "soda", "club", "room", "collections", "settings", "parent"]
 const ACTIVITY_TABS: ActivityTab[] = ["games", "coloring", "fortune", "diary"]
 function FeatureLoading() {
   return <div className="feature-loading" role="status" aria-live="polite"><PawPrint aria-hidden="true" />ねこたちが準備しています…</div>
@@ -70,7 +70,7 @@ function MiyukiCatApp() {
   }, [])
 
   useEffect(() => {
-    const activity = activeView === "soda" ? "games" : activeView
+    const activity = activeView === "soda" || activeView === "trip" ? "games" : activeView
     if (ACTIVITY_TABS.includes(activity as ActivityTab)) setLastActivity(activity as ActivityTab)
   }, [activeView])
 
@@ -79,7 +79,7 @@ function MiyukiCatApp() {
     const nextHash = `#${view}`
     if (historyMode === "replace") window.history.replaceState(null, "", nextHash)
     else if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash)
-    window.scrollTo({ top: 0, behavior: reducedMotionRef.current ? "auto" : "smooth" })
+    window.scrollTo({ top: 0, behavior: reducedMotionRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
     window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
   }, [])
 
@@ -140,7 +140,7 @@ function MiyukiCatApp() {
     return mission ? claim(mission.id) : { ok: false, reason: "not-found" }
   }
 
-  const mainTab = activeView === "soda" ? "games" : TAB_IDS.includes(activeView as TabId) ? activeView as TabId : null
+  const mainTab = activeView === "soda" || activeView === "trip" ? "games" : TAB_IDS.includes(activeView as TabId) ? activeView as TabId : null
 
   if (!ready) {
     return (
@@ -165,6 +165,7 @@ function MiyukiCatApp() {
               onNavigate={changeView}
               onOpenClub={() => changeView("club")}
               onOpenSoda={() => changeView("soda")}
+              onOpenTrip={() => changeView("trip")}
               visitedTabs={visitedTabs}
               lastActivity={lastActivity}
               recommendation={recommendation}
@@ -172,11 +173,12 @@ function MiyukiCatApp() {
           </div>
         )}
 
-        {(activeView === "games" || activeView === "soda") && (
+        {(activeView === "games" || activeView === "soda" || activeView === "trip") && (
           <div data-testid="games-content" className="screen-enter">
             <GamesHub
-              sodaOpen={activeView === "soda"}
+              route={activeView}
               onOpenSoda={() => changeView("soda")}
+              onOpenTrip={() => changeView("trip")}
               onBack={() => changeView("games")}
               onOpenRoom={() => changeView("room")}
             />

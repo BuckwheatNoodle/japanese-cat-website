@@ -66,5 +66,5 @@ test("ゲーム一覧とソーダ屋さんを行き来できる", async ({ page 
   await expect(page.getByRole("heading", { name: "三匹のソーダ屋さん" })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByTestId("game-back-button").click()
-  await expect(page.getByTestId("game-card")).toHaveCount(7)
+  await expect(page.getByTestId("game-card")).toHaveCount(8)
 })

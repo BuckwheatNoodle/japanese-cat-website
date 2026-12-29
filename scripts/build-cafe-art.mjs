@@ -20,3 +20,11 @@ for (const [index, id] of games.entries()) {
   await sharp("art/cafe-games.png").extract({ left, top, width: 512, height: 512 })
     .resize(400).webp({ quality: 88 }).toFile(target + "/game-" + id + ".webp")
 }
+
+
+// Six square illustrations in reading order. Trim the seams between prints.
+for (let i = 0; i < 6; i++) {
+  await sharp("art/postcards.png")
+    .extract({ left: (i % 3) * 512 + 3, top: Math.floor(i / 3) * 512 + 3, width: 506, height: 506 })
+    .webp({ quality: 91 }).toFile(target + "/trip-" + i + ".webp")
+}
