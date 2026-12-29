@@ -7,11 +7,14 @@ const browser = await chromium.launch()
 try {
   for (const [device, width, height] of [["phone",390,844], ["pc",1366,900], ["small",320,700]]) {
     const page = await browser.newPage({ viewport:{ width, height }, locale: "ja-JP", timezoneId: "Asia/Tokyo", reducedMotion: "reduce" })
+    page.setDefaultTimeout(6500)
+    page.on("pageerror", error => console.error("demo page error", error.message.slice(0, 200)))
     await page.route("**/*", route => new URL(route.request().url()).origin === "http://127.0.0.1:3030" ? route.continue() : route.abort())
     async function capture(name) {
+      console.log("Checking", device, name)
       await page.evaluate(async () => {
-        await document.fonts.ready
-        await Promise.all(Array.from(document.images).filter(el => el.getBoundingClientRect().top < innerHeight).map(el => el.decode().catch(() => {})))
+        await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 3000))])
+        await Promise.race([new Promise(resolve => setTimeout(resolve, 3000)), Promise.all(Array.from(document.images).filter(el => el.getBoundingClientRect().top < innerHeight).map(el => el.decode().catch(() => {})))])
       })
       await page.waitForTimeout(250)
       await page.screenshot({path: dir + "/" + device + "-" + name + ".jpg", quality: 92, animations: "disabled"})
@@ -28,7 +31,7 @@ try {
       await page.locator("#soda-title").evaluate(el => el.closest("section").scrollIntoView())
       await capture("soda")
     }
-    await page.goto("http://127.0.0.1:3030/#trip")
+    await page.goto("http://127.0.0.1:3030/?review=trip#trip")
     await page.getByRole("button", {name: /さくらの坂道で遊ぶ/}).waitFor()
     await page.evaluate(() => window.scrollTo(0,0))
     await capture("album")
