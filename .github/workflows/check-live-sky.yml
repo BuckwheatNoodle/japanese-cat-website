@@ -1,0 +1,57 @@
+name: Verify published Sky Dash
+on:
+  push:
+    branches: [codex/sky-paws-3d]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+      - run: npx playwright install --only-shell chromium
+      - name: Launch Sky Dash from the homepage and direct link
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium, expect } from "@playwright/test"
+          const root="https://buckwheatnoodle.github.io/japanese-cat-website/"
+          const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]})
+          try {
+            for(const [width,height] of [[390,844],[1280,800]]) {
+              const page=await browser.newPage({viewport:{width,height},locale:"ja-JP",reducedMotion:"reduce"})
+              const errors=[]
+              page.setDefaultTimeout(30000)
+              page.on("pageerror",e=>errors.push(e.message.slice(0,150)))
+              page.on("console",m=>{if(m.type()==="error"&&/shader|THREE|WebGL/i.test(m.text())) errors.push(m.text().slice(0,140))})
+              page.on("response",r=>{if(r.url().startsWith(root)&&r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])})
+              const btn=name=>page.getByRole("button",{name,exact:true})
+              const r=await page.goto(root+(width>500?"#sky":""),{waitUntil:"domcontentloaded"})
+              expect(r.status()).toBe(200)
+              if(width<500)await page.getByRole("button",{name:/にゃんこスカイダッシュ/}).click()
+              await page.locator('h1 img[src*="sky-logo.webp"]').evaluate(img=>img.decode())
+              await btn("次のねこ").click()
+              await page.getByText("キキ",{exact:true}).waitFor()
+              await page.getByRole("button",{name:/星の海/}).click()
+              await btn("スタート").click()
+              const game=page.getByTestId("sky-game")
+              await expect(game).toHaveAttribute("data-phase","running")
+              await btn("右へ").click()
+              await expect(game).toHaveAttribute("data-lane","1")
+              await btn("ジャンプ").click()
+              await btn("一時停止").click()
+              await expect(game).toHaveAttribute("data-phase","paused")
+              await btn("つづける").click()
+              await expect(game).toHaveAttribute("data-phase","running")
+              expect(errors).toEqual([])
+              console.log(width,"OK: live Pages, game, logo, character, course, run, move, jump, pause and resume")
+              await page.close()
+            }
+          }finally{await browser.close()}
+          JS
