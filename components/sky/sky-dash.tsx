@@ -219,7 +219,7 @@ export function SkyDash({ onBack, onHome }: Props) {
   const target=medals[course]
   const rank=hud.score>=target?"S":hud.score>=target*.7?"A":hud.score>=target*.4?"B":"C"
   const title = hud.endless ? hud.meters+" m 走破！" : won ? "ゴール！　ランク "+rank : "もうひといき！"
-  const hint = hud.meters<30?"左右にスワイプ・タップでジャンプ":hud.meters<50?"星を7つつなげて無敵！":hud.meters<79?"金の輪をジャンプでくぐろう！":!hud.endless && hud.meters>skies[course].length-45?"ゴールまであと少し！":""
+  const hint = hud.meters<30?"左右スワイプ・タップでジャンプ":hud.meters<50?"星を7つつなげて無敵！":hud.meters<79?"金の輪をジャンプでくぐろう！":!hud.endless && hud.meters>skies[course].length-45?"ゴールまであと少し！":""
   return <section className={css.stage} data-testid="sky-game" data-phase={hud.status} data-lane={hud.lane}
     aria-label="にゃんこスカイダッシュ" style={{ backgroundColor: skies[course].sky }}>
     <div className={css.sky} style={{ backgroundImage:'url("' + assetPath("/cafe/sky-" + course + ".webp") + '")' }} />

@@ -116,7 +116,7 @@
   .controls { width:94%; }
   .controls button { width:54px; height:54px; }
   .controls button:nth-child(2) { position:absolute; right:76px; width:120px; }
-  .message { bottom:22%; left:12px; transform:none; font-size:.71rem; max-width:24%; white-space:normal; }
+  .message { bottom:22%; left:12px; transform:none; font-size:.71rem; max-width:26%; white-space:normal; text-wrap:balance; }
   .meter { width:25%; position:absolute; right:58px; top:0; }
   .chain { top:var(--edge); left:77px; transform:none; font-size:.73rem; gap:3px; }
   .chain svg { width:13px; }
